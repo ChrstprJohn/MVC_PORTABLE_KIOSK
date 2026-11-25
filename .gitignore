@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+**/.vs/
+*.csproj.user
+tests/.local-test.json
+tests/.server-shell.pid
+**/wwwroot/Content/images/product-variants/uploads/
