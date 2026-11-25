@@ -1,0 +1,309 @@
+@using PortableKioksMVC.Models.Admin
+@model StaffAccountsPage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Staff accounts";
+    ViewData["AdminAction"] = "StaffAccounts";
+}
+
+@functions {
+    static string GetRoleCss(string role) => role == "ADMIN"
+        ? "inline-flex items-center rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+        : "inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600";
+    static string GetStatusCss(bool active) => active
+        ? "inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700"
+        : "inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600";
+    static string GetStatusText(bool active) => active ? "Active" : "Inactive";
+}
+
+<main class="mx-auto w-full max-w-7xl" aria-labelledby="staffHeading">
+        <header class="mb-7 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+                <h1 id="staffHeading" class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Staff accounts</h1>
+                <p class="mt-1 text-sm text-slate-500">Manage staff roles and access.</p>
+            </div>
+            <button type="button" class="inline-flex min-h-9 items-center justify-center gap-2 rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-toggle="true" data-modal-target="#addStaffModal">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                Add staff
+            </button>
+        </header>
+
+        <section class="mb-6" aria-label="Search and filter staff accounts">
+            <div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="min-w-0 sm:col-span-2">
+                    <label for="staffSearch" class="mb-1.5 block text-xs font-medium text-slate-600">Search staff</label>
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3 top-3.5 size-4 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+                        <input id="staffSearch" type="search" maxlength="150" autocomplete="off" placeholder="Search by name or email" class="block h-11 w-full rounded-md border border-slate-200 bg-white py-2 pl-10 pr-3 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" />
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <label for="staffRoleFilter" class="mb-1.5 block text-xs font-medium text-slate-600">Role</label>
+                    <div class="relative">
+                    <select id="staffRoleFilter" class="block h-11 w-full appearance-none rounded-md border border-slate-200 bg-white py-2 pl-3 pr-10 text-sm text-slate-900 focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                        <option value="">All roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="crew">Crew</option>
+                    </select>
+                    <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </div>
+                </div>
+                <div class="min-w-0">
+                    <label for="staffStatusFilter" class="mb-1.5 block text-xs font-medium text-slate-600">Account status</label>
+                    <div class="relative">
+                    <select id="staffStatusFilter" class="block h-11 w-full appearance-none rounded-md border border-slate-200 bg-white py-2 pl-3 pr-10 text-sm text-slate-900 focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                        <option value="">All statuses</option>
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
+                    <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto size-4 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-2 flex min-h-11 flex-wrap items-center justify-between gap-x-4">
+                <p id="staffResultCount" class="m-0 text-xs text-slate-600" role="status" aria-live="polite" aria-atomic="true"></p>
+                <button id="clearStaffFilters" type="button" hidden class="min-h-11 rounded-md px-3 text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Clear filters</button>
+            </div>
+        </section>
+
+        <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="addStaffModal" tabindex="-1" aria-labelledby="createStaffHeading" aria-hidden="true">
+            <div class="w-full max-w-md">
+                <form asp-action="CreateStaff" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                        <h2 id="createStaffHeading" class="text-base font-semibold text-slate-950">Add staff account</h2>
+                        <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                        </button>
+                    </div>
+                @if (Model.OpenModal == "addStaffModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+                    <div class="space-y-5 overflow-y-auto p-5">
+
+            <section aria-labelledby="staffDetailsHeading">
+                <h3 id="staffDetailsHeading" class="mb-3 text-sm font-semibold text-slate-900">Staff details</h3>
+                <div class="flex flex-col gap-4">
+                <div class="w-full">
+                    <label for="txtFirstName" class="mb-1.5 block text-sm font-medium text-slate-700">First name *</label>
+                    <input type="text" asp-for="CreateStaff.FirstName" id="txtFirstName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" autocomplete="off" autofocus="autofocus" required />
+
+                </div>
+
+                <div class="w-full">
+                    <label for="txtMiddleName" class="mb-1.5 block text-sm font-medium text-slate-700">Middle name</label>
+                    <input type="text" asp-for="CreateStaff.MiddleName" id="txtMiddleName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" autocomplete="off" />
+                </div>
+
+                <div class="w-full">
+                    <label for="txtLastName" class="mb-1.5 block text-sm font-medium text-slate-700">Last name *</label>
+                    <input type="text" asp-for="CreateStaff.LastName" id="txtLastName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" autocomplete="off" required />
+
+                </div>
+
+                <div class="w-full">
+                    <label for="txtSuffix" class="mb-1.5 block text-sm font-medium text-slate-700">Suffix</label>
+                    <input type="text" asp-for="CreateStaff.Suffix" id="txtSuffix" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="20" placeholder="Jr." autocomplete="off" />
+                </div>
+
+                <div class="w-full">
+                    <label for="txtEmail" class="mb-1.5 block text-sm font-medium text-slate-700">Email address *</label>
+                    <input type="email" asp-for="CreateStaff.Email" id="txtEmail" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="256" autocomplete="off" required />
+
+                </div>
+
+                </div>
+            </section>
+
+            <section class="border-t border-slate-100 pt-4" aria-labelledby="staffAccessHeading">
+                <h3 id="staffAccessHeading" class="mb-3 text-sm font-semibold text-slate-900">Account access</h3>
+                <div class="flex flex-col gap-4">
+
+                <div class="w-full">
+                    <label for="ddlRole" class="mb-1.5 block text-sm font-medium text-slate-700">Role *</label>
+                    <select asp-for="CreateStaff.Role" id="ddlRole" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200"><option value="CREW">Crew — POS and kitchen access</option><option value="ADMIN">Admin — all workspaces</option></select>
+
+                </div>
+
+                <div class="flex min-h-10 w-full items-center">
+                    <label for="chkIsActive" class="inline-flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" asp-for="CreateStaff.IsActive" id="chkIsActive" class="inline-flex items-center gap-2 text-sm text-slate-700 size-4 accent-slate-900" /> Active account</label>
+                </div>
+
+                <div class="w-full">
+                    <label for="txtPassword" class="mb-1.5 block text-sm font-medium text-slate-700">Password *</label>
+                    <input type="password" asp-for="CreateStaff.Password" id="txtPassword" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="100" autocomplete="new-password" required minlength="8" />
+
+                </div>
+
+                <div class="w-full">
+                    <label for="txtConfirmPassword" class="mb-1.5 block text-sm font-medium text-slate-700">Confirm password *</label>
+                    <input type="password" asp-for="CreateStaff.ConfirmPassword" id="txtConfirmPassword" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="100" autocomplete="new-password" required minlength="8" />
+
+                </div>
+            </div>
+            </section>
+
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                        <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Cancel</button>
+                <button type="submit" id="btnCreateStaff" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Add staff</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="viewStaffModal" tabindex="-1" aria-labelledby="viewStaffHeading" aria-hidden="true">
+            <div class="w-full max-w-md">
+                <div class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                        <h2 id="viewStaffHeading" class="text-base font-semibold text-slate-950">Staff account</h2>
+                        <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                        </button>
+                    </div>
+                    <div class="overflow-y-auto p-5">
+                        <dl class="divide-y divide-slate-100">
+                            <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3 first:pt-0">
+                                <dt class="text-sm text-slate-500">Name</dt>
+                                <dd class="m-0 break-words text-sm font-medium text-slate-900">@(Model.SelectedStaff?.DisplayName)</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3">
+                                <dt class="text-sm text-slate-500">Email</dt>
+                                <dd class="m-0 break-words text-sm font-medium text-slate-900">@(Model.SelectedStaff?.Email)</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3">
+                                <dt class="text-sm text-slate-500">Role</dt>
+                                <dd class="m-0 text-sm font-medium text-slate-900">@(Model.SelectedStaff?.StaffRole == "ADMIN" ? "Admin" : "Crew")</dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3">
+                                <dt class="text-sm text-slate-500">Status</dt>
+                                <dd class="m-0 text-sm font-medium text-slate-900">
+                                    <span class="@GetStatusCss(Model.SelectedStaff?.IsActive == true)">@GetStatusText(Model.SelectedStaff?.IsActive == true)</span>
+                                </dd>
+                            </div>
+                            <div class="grid grid-cols-[7rem_minmax(0,1fr)] gap-3 py-3 last:pb-0">
+                                <dt class="text-sm text-slate-500">Created</dt>
+                                <dd class="m-0 text-sm font-medium text-slate-900">@(Model.SelectedStaff?.CreatedAt.ToString("MMM d, yyyy"))</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="flex justify-end border-t border-slate-200 px-5 py-4">
+                        <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="editStaffModal" tabindex="-1" aria-labelledby="editStaffHeading" aria-hidden="true">
+            <div class="w-full max-w-md">
+                <form asp-action="UpdateStaff" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                    <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                        <h2 id="editStaffHeading" class="text-base font-semibold text-slate-950">Edit staff account</h2>
+                        <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                        </button>
+                    </div>
+                @if (Model.OpenModal == "editStaffModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+                    <div class="space-y-4 overflow-y-auto p-5">
+
+                        <input type="hidden" asp-for="UpdateStaff.Id" id="hfEditStaffAccountID" />
+                        <div>
+                            <label for="txtEditStaffFirstName" class="mb-1.5 block text-sm font-medium text-slate-700">First name *</label>
+                            <input type="text" asp-for="UpdateStaff.FirstName" id="txtEditStaffFirstName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" required />
+
+                        </div>
+                        <div>
+                            <label for="txtEditStaffMiddleName" class="mb-1.5 block text-sm font-medium text-slate-700">Middle name</label>
+                            <input type="text" asp-for="UpdateStaff.MiddleName" id="txtEditStaffMiddleName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" />
+                        </div>
+                        <div>
+                            <label for="txtEditStaffLastName" class="mb-1.5 block text-sm font-medium text-slate-700">Last name *</label>
+                            <input type="text" asp-for="UpdateStaff.LastName" id="txtEditStaffLastName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" required />
+
+                        </div>
+                        <div>
+                            <label for="txtEditStaffSuffix" class="mb-1.5 block text-sm font-medium text-slate-700">Suffix</label>
+                            <input type="text" asp-for="UpdateStaff.Suffix" id="txtEditStaffSuffix" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="20" placeholder="Jr." />
+                        </div>
+                        <div>
+                            <label for="txtEditStaffEmail" class="mb-1.5 block text-sm font-medium text-slate-700">Email address *</label>
+                            <input type="email" asp-for="UpdateStaff.Email" id="txtEditStaffEmail" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="256" required />
+
+                        </div>
+                        <div>
+                            <label for="ddlEditStaffRole" class="mb-1.5 block text-sm font-medium text-slate-700">Role *</label>
+                            <select asp-for="UpdateStaff.Role" id="ddlEditStaffRole" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200"><option value="CREW">Crew — POS and kitchen access</option><option value="ADMIN">Admin — all workspaces</option></select>
+
+                        </div>
+                        <div class="flex min-h-10 items-center">
+                            <label for="chkEditStaffIsActive" class="inline-flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" asp-for="UpdateStaff.IsActive" id="chkEditStaffIsActive" class="inline-flex items-center gap-2 text-sm text-slate-700 size-4 accent-slate-900" /> Active account</label>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                        <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Cancel</button>
+                        <button type="submit" id="btnUpdateStaff" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white" aria-labelledby="staffListHeading">
+            <div class="border-b border-slate-200 px-4 py-3">
+                <h2 id="staffListHeading" class="text-sm font-semibold text-slate-950">Current staff</h2>
+            </div>
+
+            <div id="staffTableContainer" class="w-full overflow-x-auto">
+                <table id="gridStaff" class="w-full min-w-[600px] border-collapse text-left text-sm [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-white [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:text-slate-500 [&_td]:px-4 [&_td]:py-2.5 [&_td]:text-slate-700 [&_tbody_tr]:border-b [&_tbody_tr]:border-slate-100 [&_tbody_tr:hover]:bg-slate-50 [&_tbody_tr:last-child]:border-b-0">
+                    <thead><tr><th scope="col">Staff member</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col" class="text-right" style="width:88px">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var staff in Model.Staff)
+                    {
+                        <tr>
+                        <td><span data-staff-account data-staff-role='@staff.StaffRole' data-staff-active='@staff.IsActive'>@staff.DisplayName</span></td>
+                        <td><span data-staff-email>@staff.Email</span></td>
+                        <td><span class='@(GetRoleCss(staff.StaffRole))'>
+                                    @staff.StaffRole
+                                </span></td>
+                        <td><span class='@(GetStatusCss(staff.IsActive))'>
+                                    @(GetStatusText(staff.IsActive))
+                                </span></td>
+                        <td><div class="flex items-center justify-end gap-1">
+                                    <a asp-action="StaffAccounts" asp-route-view="@staff.StaffAccountID" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" aria-label="View staff account" title="View staff account">
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                                    </a>
+                                    <a asp-action="StaffAccounts" asp-route-edit="@staff.StaffAccountID" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" aria-label="Edit staff account" title="Edit staff account">
+                                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
+                                    </a>
+                                </div></td>
+                        </tr>
+                    }
+                    @if (Model.Staff.Count == 0)
+                    {
+                        <tr class="text-center text-slate-500 [&_td]:px-4 [&_td]:py-10"><td colspan="5">No staff accounts yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noStaffMatches" hidden class="p-8 text-center">
+                <h3 class="text-sm font-semibold text-slate-900">No staff accounts match your search</h3>
+                <p class="mt-1 text-sm text-slate-600">Try a different name or email, or clear the filters to see all staff.</p>
+                <button id="resetStaffFilters" type="button" class="mt-4 inline-flex min-h-11 items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Clear filters</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="~/Scripts/app/admin/staff-accounts.js" asp-append-version="true"></script>
+
+@if (Model.OpenModal is { } modal)
+{
+    <script data-open-admin-modal="@modal">
+        document.addEventListener("DOMContentLoaded", function () {
+            var startup = document.querySelector("[data-open-admin-modal]");
+            if (startup) AppModal.open(startup.dataset.openAdminModal);
+        });
+    </script>
+}
