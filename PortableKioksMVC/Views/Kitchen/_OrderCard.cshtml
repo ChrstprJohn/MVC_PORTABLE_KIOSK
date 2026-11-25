@@ -1,0 +1,49 @@
+@model PortableKiosk.Core.Models.KitchenOrderCard
+@using PortableKioksMVC.Models.ViewModels
+<details class="kitchen-card kitchen-collapsible-card" data-order-id="@Model.OrderID">
+    <summary class="kitchen-card-summary">
+        <span class="kitchen-card-info">
+            <strong class="kitchen-order-number">@Model.OrderNumberDisplay</strong>
+            <small class="kitchen-time">Ordered at @Model.TimeDisplay</small>
+            <small class="kitchen-time">Paid at @Model.PaidTimeDisplay</small>
+        </span>
+        <span class="kitchen-card-toggle">
+            <span class="@Model.OrderTypeClass">@Model.OrderTypeDisplay</span>
+            <span class="kitchen-card-hint">Details <svg class="kitchen-chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5" /></svg></span>
+        </span>
+    </summary>
+    <div class="kitchen-card-content">
+        <p class="kitchen-fulfillment">@Model.FulfillmentDisplay</p>
+        <ul class="kitchen-items">
+            @foreach (var item in Model.Items)
+            {
+                <li class="kitchen-item">
+                    @if (string.IsNullOrWhiteSpace(item.ImagePath))
+                    {
+                        <span class="kitchen-item-placeholder" aria-hidden="true"></span>
+                    }
+                    else
+                    {
+                        <img src="@Url.Content(item.ImagePath)" alt="" class="kitchen-item-image" />
+                    }
+                    <span class="kitchen-item-copy"><strong>@item.Quantity × @item.ProductName</strong><small>@item.DisplaySize</small></span>
+                </li>
+            }
+        </ul>
+        <form class="kitchen-status-row" asp-action="UpdateStatus" method="post"
+              asp-route-completed="@(Context.Request.Query["completed"].FirstOrDefault())"
+              asp-route-from="@(Context.Request.Query["from"].FirstOrDefault())"
+              asp-route-to="@(Context.Request.Query["to"].FirstOrDefault())">
+            <label for="kitchen-status-@Model.OrderID" class="kitchen-status-label">Status</label>
+            <input type="hidden" name="orderId" value="@Model.OrderID" />
+            <input type="hidden" name="currentStatus" value="@Model.KitchenStatus" />
+            <select id="kitchen-status-@Model.OrderID" name="nextStatus" class="kitchen-status" aria-label="Status for order @Model.OrderNumberDisplay">
+                @foreach (var status in KitchenBoardViewModel.Statuses)
+                {
+                    <option value="@status.Code" selected="@(status.Code == Model.KitchenStatus)">@status.Label</option>
+                }
+            </select>
+            <noscript><button type="submit">Update status</button></noscript>
+        </form>
+    </div>
+</details>

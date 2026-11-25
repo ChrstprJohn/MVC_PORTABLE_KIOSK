@@ -1,0 +1,79 @@
+@using PortableKioksMVC.Models.ViewModels
+@model KitchenBoardViewModel
+@{
+    ViewData["Title"] = "Kitchen Board";
+}
+@section Head {
+    <link rel="stylesheet" href="~/Content/css/kitchen-board.css" asp-append-version="true" />
+}
+
+    <main class="kitchen-board">
+        <div class="kitchen-toolbar">
+            <h1>Kitchen</h1>
+            <div class="kitchen-toolbar-actions">
+            <details id="kitchenSettings" class="kitchen-settings" open="@(Model.CompletedFilter.Error is not null)">
+                <summary class="kitchen-settings-trigger"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 3-.5 2-2 1-2-.5-2 3.5L4 10v3l-1.5 1L4.5 18l2-.5 2 1 .5 2h4l.5-2 2-1 2 .5 2-3.5-1.5-1v-3l1.5-1-2-3.5-2 .5-2-1-.5-2Z" /><circle cx="11" cy="11.5" r="3" /></svg>Settings</summary>
+                <div class="kitchen-settings-panel" role="region" aria-labelledby="kitchenSettingsHeading">
+                    <h2 id="kitchenSettingsHeading">Completed orders</h2>
+                    <p id="completedDateHint" class="kitchen-settings-hint">Filter by order date in Philippine time. Active orders always stay visible.</p>
+                    <label for="completedPeriod" class="kitchen-settings-label">Order date</label>
+                    <select id="completedPeriod" class="kitchen-settings-input" aria-describedby="completedDateHint">
+                        <option value="today" selected="@(Model.CompletedFilter.Period == "today")">Today</option>
+                        <option value="yesterday" selected="@(Model.CompletedFilter.Period == "yesterday")">Yesterday</option>
+                        <option value="custom" selected="@(Model.CompletedFilter.Period == "custom")">Custom date range</option>
+                        <option value="all" selected="@(Model.CompletedFilter.Period == "all")">All time</option>
+                    </select>
+                    <div id="completedDateRange" class="kitchen-settings-dates" hidden="@(Model.CompletedFilter.Period != "custom")">
+                        <label for="completedFrom" class="kitchen-settings-label">From</label>
+                        <input id="completedFrom" class="kitchen-settings-input" type="date" min="1753-01-01" max="9999-12-30" value="@Model.CompletedFilter.FromDate" aria-describedby="completedFilterError" />
+                        <label for="completedTo" class="kitchen-settings-label">To</label>
+                        <input id="completedTo" class="kitchen-settings-input" type="date" min="1753-01-01" max="9999-12-30" value="@Model.CompletedFilter.ToDate" aria-describedby="completedFilterError" />
+                    </div>
+                    <p id="completedFilterError" class="kitchen-settings-error" role="alert" hidden="@(Model.CompletedFilter.Error == null)">@Model.CompletedFilter.Error</p>
+                    <button id="applyKitchenSettings" class="kitchen-settings-apply" type="button">Apply</button>
+                </div>
+            </details>
+            <details id="kitchenProfile" class="kitchen-profile">
+                <summary class="kitchen-profile-trigger" aria-label="Profile menu">
+                    <span class="kitchen-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.25" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg></span>
+                    <span class="kitchen-profile-name">@Model.ProfileName</span>
+                    <svg class="kitchen-chevron" aria-hidden="true" viewBox="0 0 20 20"><path d="m5 7.5 5 5 5-5" /></svg>
+                </summary>
+                <div class="kitchen-profile-menu">
+                    <a asp-controller="Account" asp-action="Login"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 5-7 7 7 7M5 12h14" /></svg>Choose workspace</a>
+                    <form asp-controller="Account" asp-action="SignOut" method="post"><button type="submit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3" /><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5" /></svg>Sign out</button></form>
+                </div>
+            </details>
+            </div>
+        </div>
+        @if (Model.Error is not null)
+        {
+            <p class="kitchen-error" role="alert">@Model.Error</p>
+        }
+        <div class="kitchen-columns">
+            @foreach (var status in KitchenBoardViewModel.Statuses)
+            {
+                var cards = Model.Cards.Where(card => card.KitchenStatus == status.Code).ToList();
+                if (status.Code == "COMPLETED")
+                    cards.Reverse();
+                var heading = status.Label.ToLowerInvariant() + "Heading";
+                <section class="kitchen-column" aria-labelledby="@heading">
+                    <h2 id="@heading" class="kitchen-column-heading">@status.Label <span class="kitchen-count">@cards.Count</span></h2>
+                    <div class="kitchen-card-list">
+                        @foreach (var card in cards)
+                        {
+                            <partial name="_OrderCard" model="card" />
+                        }
+                        @if (cards.Count == 0)
+                        {
+                            <p class="kitchen-empty">@(status.Code == "COMPLETED" ? Model.CompletedFilter.EmptyMessage : "No orders")</p>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </main>
+
+@section Scripts {
+    <script src="~/Scripts/app/kitchen/board.js" asp-append-version="true"></script>
+}

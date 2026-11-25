@@ -1,0 +1,49 @@
+@model PortableKioksMVC.Models.ViewModels.PublicOrderStatusViewModel
+@{
+    ViewData["Title"] = "Order Status";
+    var preparing = Model.Cards.Where(card => card.KitchenStatus == "PREPARING").ToList();
+    var serving = Model.Cards.Where(card => card.KitchenStatus == "SERVING").ToList();
+}
+@section Head {
+    <meta http-equiv="refresh" content="10" />
+    <link rel="stylesheet" href="~/Content/css/order-status.css" asp-append-version="true" />
+}
+
+    <main class="order-status-board">
+        @if (Model.Error is not null)
+        {
+            <p class="order-status-error" role="alert">@Model.Error</p>
+        }
+        <div class="order-status-columns">
+            <section class="order-status-column" aria-labelledby="preparingHeading">
+                <h2 id="preparingHeading">Now Preparing</h2>
+                <div class="order-status-numbers">
+                    @foreach (var card in preparing)
+                    {
+                        <div class="order-status-number">@card.OrderNumberDisplay</div>
+                    }
+                    @if (preparing.Count == 0)
+                    {
+                        <p class="order-status-empty">No orders preparing</p>
+                    }
+                </div>
+            </section>
+            <section class="order-status-column" aria-labelledby="servingHeading">
+                <h2 id="servingHeading">Now Serving</h2>
+                <div class="order-status-numbers">
+                    @foreach (var card in serving)
+                    {
+                        <div class="order-status-number">@card.OrderNumberDisplay</div>
+                    }
+                    @if (serving.Count == 0)
+                    {
+                        <p class="order-status-empty">No orders serving</p>
+                    }
+                </div>
+            </section>
+            <aside class="order-status-image" aria-label="Welcome illustration">
+                <img src="~/Content/images/order-status-mascot.png" alt="Straight from the kitchen: smiling stick figure holding fries" />
+            </aside>
+        </div>
+        <footer class="order-status-greeting">Welcome and thank you for waiting!</footer>
+    </main>
