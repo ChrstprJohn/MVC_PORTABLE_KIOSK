@@ -1,0 +1,58 @@
+@model PortableKioksMVC.Models.Admin.WebsiteQrPage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Website QR code";
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/Content/css/website-qr.css" asp-append-version="true" />
+}
+    <main id="websiteQrPage" class="mx-auto w-full max-w-4xl" aria-labelledby="qrHeading">
+        <header class="mb-7">
+            <h1 id="qrHeading" class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Website QR code</h1>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Save a website link and print its QR code.</p>
+        </header>
+
+        @if (Model.Message is not null)
+        {
+            <div role="@(Model.IsError ? "alert" : "status")" class="mb-6 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800">@Model.Message</div>
+        }
+
+        <form asp-action="WebsiteQr" method="post" class="mb-6 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="linkHeading">
+            <h2 id="linkHeading" class="mb-3 text-base font-semibold text-slate-950">@(Model.SavedUrl is null ? "Add website link" : "Edit website link")</h2>
+            <label for="txtWebsiteUrl" class="mb-2 block text-sm font-medium text-slate-800">Website link</label>
+            <input type="url" id="txtWebsiteUrl" name="websiteUrl" value="@Model.WebsiteUrl" maxlength="2048" aria-describedby="qrLinkHelp" required spellcheck="false" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" />
+            <p id="qrLinkHelp" class="mt-2 text-sm leading-6 text-slate-600">Use an http:// or https:// link. Save to update the QR code.</p>
+            <div class="mt-4 flex justify-end">
+                <button type="submit" class="min-h-10 cursor-pointer rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">@(Model.SavedUrl is null ? "Save and generate QR code" : "Save changes")</button>
+            </div>
+        </form>
+
+        @if (Model.SavedUrl is null)
+        {
+            <div class="rounded-xl border border-slate-200 bg-white p-6 text-center text-sm leading-6 text-slate-600">
+            No QR code saved yet. Save the website link above to generate one.
+        </div>
+        }
+        else
+        {
+
+        <div id="websiteQrPrintArea" class="rounded-xl border border-slate-200 bg-white p-6 text-center">
+            <h2 class="text-xl font-semibold text-slate-950">Portable Kiosk</h2>
+            <p class="mt-2 text-base text-slate-700">Scan to open our website</p>
+            <div id="websiteQrImage" class="website-qr-image" role="img" aria-label="QR code linking to the saved website"></div>
+            <p id="websiteQrError" role="alert" hidden class="my-6 text-sm text-red-800">QR code failed to load. Reload the page.</p>
+            <a id="lnkWebsite" href="@Model.SavedUrl" target="_blank" rel="noopener noreferrer" class="website-qr-url text-sm text-slate-700 underline underline-offset-4">@Model.SavedUrl</a>
+        </div>
+        }
+
+        <div id="qrActions" class="mt-5 text-center" hidden>
+            <p id="qrLocalNotice" hidden class="mb-4 text-sm leading-6 text-slate-600">Localhost works only on this computer. For phone scans, use a link reachable from your phone.</p>
+            <button id="btnPrintQr" type="button" class="min-h-10 rounded-md bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Print QR code</button>
+        </div>
+        <noscript><p class="mt-4 text-sm text-slate-700">Enable JavaScript to display and print the QR code.</p></noscript>
+    </main>
+@section Scripts {
+    <script src="~/Scripts/vendor/qrcodegen.js"></script>
+    <script src="~/Scripts/app/admin/website-qr.js"></script>
+}
