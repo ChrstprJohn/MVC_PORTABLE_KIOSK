@@ -1,0 +1,14 @@
+@model string
+@if (Model is not null && Model.StartsWith("~/Content/images/", StringComparison.OrdinalIgnoreCase) &&
+     !Model.Contains("..", StringComparison.Ordinal))
+{
+    <img src="@Url.Content(Model)" alt="" loading="lazy" class="size-11 shrink-0 rounded-md bg-slate-100 object-cover" />
+}
+else
+{
+    <span class="flex size-11 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-400" aria-hidden="true">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8" cy="9" r="1.5" /><path d="m3 17 5-5 4 4 3-3 6 6" />
+        </svg>
+    </span>
+}

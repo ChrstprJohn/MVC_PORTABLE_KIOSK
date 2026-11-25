@@ -1,0 +1,197 @@
+@using PortableKioksMVC.Models.Admin
+@using PortableKiosk.Core.Services
+@model AnalyticsPage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Analytics";
+}
+
+@section Head {
+    <link rel="stylesheet" href="~/Content/css/analytics.css" asp-append-version="true" />
+}
+    <main class="w-full pb-10 text-slate-900">
+        <header class="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Analytics</h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+            <nav class="flex flex-wrap gap-2" aria-label="Analytics period">
+                @foreach (var entry in AnalyticsPage.PeriodNames)
+                {
+                    <a asp-action="Analytics" asp-route-period="@entry.Key" aria-current="@(Model.Period == entry.Key ? "page" : null)"
+                       class="@(Model.Period == entry.Key ? "inline-flex min-h-10 items-center rounded-md border border-slate-900 bg-slate-900 px-3 py-2 text-sm font-medium text-white no-underline hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" : "inline-flex min-h-10 items-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 no-underline hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400")">@entry.Value</a>
+                }
+            </nav>
+            <button type="button" class="inline-flex min-h-10 items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-toggle="true" data-modal-target="#analyticsExportModal">
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" /></svg>
+                Export data
+            </button>
+            </div>
+        </header>
+
+        <p class="mb-4 text-sm text-slate-500">@Model.PeriodLabel &middot; Philippine time</p>
+        <p class="mb-5 text-xs text-slate-600">Select a card, chart point, or row to view and export its data.</p>
+            <section class="mb-6 grid gap-4 md:grid-cols-3" aria-label="Sales summary">
+                <button type="button" data-analytics-kind="revenue" data-analytics-title="Total revenue" aria-haspopup="dialog" class="analytics-card min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><span class="block text-sm font-medium text-slate-600">Total revenue</span><strong class="mt-3 block break-words text-3xl font-semibold tracking-tight tabular-nums text-slate-950">@Model.Money(Model.Report.TotalSales)</strong><span class="mt-2 block text-xs text-slate-500">Payments received in this period</span></button>
+                <button type="button" data-analytics-kind="paid-orders" data-analytics-title="Paid orders" aria-haspopup="dialog" class="analytics-card min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><span class="block text-sm font-medium text-slate-600">Paid orders</span><strong class="mt-3 block text-3xl font-semibold tracking-tight tabular-nums text-slate-950">@AnalyticsPage.Count(Model.Report.PaidOrders)</strong><span class="mt-2 block text-xs text-slate-500">Orders paid in this period</span></button>
+                <button type="button" data-analytics-kind="average" data-analytics-title="Average order" aria-haspopup="dialog" class="analytics-card min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><span class="block text-sm font-medium text-slate-600">Average order</span><strong class="mt-3 block break-words text-3xl font-semibold tracking-tight tabular-nums text-slate-950">@Model.Money(Model.Report.AverageOrderValue)</strong><span class="mt-2 block text-xs text-slate-500">Revenue per paid order</span></button>
+            </section>
+
+            <section class="mb-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="trendHeading" data-analytics-surface="trend">
+                <div class="mb-4 flex flex-wrap items-start justify-between gap-2"><div class="flex flex-wrap items-center justify-between gap-x-3"><h2 id="trendHeading" class="text-lg font-semibold text-slate-950">Sales trend</h2><button type="button" class="analytics-view" data-analytics-kind="trend" aria-haspopup="dialog">View breakdown <span aria-hidden="true">&rarr;</span></button></div><span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">@Model.TrendGranularity</span></div>
+                
+                    @if (Model.Report.Trend.Count == 0)
+                    {
+                        <div class="flex h-52 items-center justify-center text-sm text-slate-500">No paid sales in this period.</div>
+                    }
+                    
+                <div class="overflow-x-auto">@Html.Raw(Model.TrendSvg)</div>
+            </section>
+
+            <div class="mb-5 grid gap-5 xl:grid-cols-2">
+                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="popularHeading" data-analytics-surface="popular"><div class="mb-5"><div class="flex flex-wrap items-center justify-between gap-x-3"><h2 id="popularHeading" class="text-lg font-semibold text-slate-950">Popular products</h2><button type="button" class="analytics-view" data-analytics-kind="popular" aria-haspopup="dialog">View breakdown <span aria-hidden="true">&rarr;</span></button></div><p class="mt-1 text-sm text-slate-500">Top 5 by units sold</p></div>
+                    @foreach (var row in Model.Report.PopularProducts)
+                    {
+                        <button type="button" data-analytics-kind="product" data-analytics-key="@row.ProductId" aria-haspopup="dialog" class="analytics-row mb-5 flex items-center gap-3 last:mb-0">
+                            <partial name="_AnalyticsThumbnail" model="row.ImagePath" />
+                            <span class="block min-w-0 flex-1"><span class="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm"><span class="min-w-0 font-medium text-slate-900">@row.Name</span><span class="tabular-nums text-slate-600">@row.Units sold &middot; @Model.Money(row.Revenue)</span></span><span class="block h-2 rounded-full bg-slate-100"><span class="block h-2 rounded-full bg-blue-600" style="@Model.PopularWidth(row.Units)"></span></span></span></button>
+                    }
+                    
+                    @if (Model.Report.PopularProducts.Count == 0)
+                    {
+                        <div class="py-8 text-center text-sm text-slate-500">No products sold in this period.</div>
+                    }
+                    </section>
+                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="leastHeading" data-analytics-surface="least"><div class="mb-5"><div class="flex flex-wrap items-center justify-between gap-x-3"><h2 id="leastHeading" class="text-lg font-semibold text-slate-950">Least-selling products</h2><button type="button" class="analytics-view" data-analytics-kind="least" aria-haspopup="dialog">View breakdown <span aria-hidden="true">&rarr;</span></button></div><p class="mt-1 text-sm text-slate-500">Bottom 5 on the menu, including zero sales</p></div>
+                    @foreach (var row in Model.Report.LeastProducts)
+                    {
+                        <button type="button" data-analytics-kind="product" data-analytics-key="@row.ProductId" aria-haspopup="dialog" class="analytics-row flex items-center gap-3 border-b border-slate-100 py-3 text-sm last:border-b-0">
+                            <partial name="_AnalyticsThumbnail" model="row.ImagePath" />
+                            <span class="min-w-0 flex-1 font-medium text-slate-900">@row.Name</span><span class="shrink-0 text-right tabular-nums text-slate-600"><strong class="font-semibold text-slate-900">@row.Units</strong> sold <span class="hidden sm:inline">&middot; @Model.Money(row.Revenue)</span></span></button>
+                    }
+                    
+                    @if (Model.Report.LeastProducts.Count == 0)
+                    {
+                        <div class="py-8 text-center text-sm text-slate-500">No available products to show.</div>
+                    }
+                    </section>
+            </div>
+
+            <div class="mb-5 grid gap-5 xl:grid-cols-2">
+                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="categoryHeading" data-analytics-surface="categories"><div class="mb-5 flex items-baseline justify-between gap-3"><div class="flex flex-wrap items-center justify-between gap-x-3"><h2 id="categoryHeading" class="text-lg font-semibold text-slate-950">Sales by category</h2><button type="button" class="analytics-view" data-analytics-kind="categories" aria-haspopup="dialog">View breakdown <span aria-hidden="true">&rarr;</span></button></div><span class="text-xs text-slate-500">Paid revenue</span></div><div class="space-y-5">
+                    @foreach (var row in Model.Report.Categories)
+                    {
+                        <button type="button" class="analytics-row" data-analytics-kind="category" data-analytics-key="@row.CategoryId" aria-haspopup="dialog"><span class="mb-2 flex items-baseline justify-between gap-3 text-sm"><span class="min-w-0 truncate font-medium text-slate-900">@row.Name</span><span class="shrink-0 tabular-nums text-slate-700">@Model.Money(row.Revenue) <span class="text-slate-500">&middot; @row.Units units</span></span></span><span class="block h-3 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="@Model.CategoryBarLabel(row.Name, row.Revenue, row.Units)"><span class="block h-full rounded-full bg-blue-600" style="@Model.CategoryWidth(row.Revenue)"></span></span></button>
+                    }
+                    </div>
+                    @if (Model.Report.Categories.Count == 0)
+                    {
+                        <div class="py-8 text-center text-sm text-slate-500">No categories to show.</div>
+                    }
+                    </section>
+                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="paymentHeading" data-analytics-surface="payments"><div class="mb-5"><div class="flex flex-wrap items-center justify-between gap-x-3"><h2 id="paymentHeading" class="text-lg font-semibold text-slate-950">Payment methods</h2><button type="button" class="analytics-view" data-analytics-kind="payments" aria-haspopup="dialog">View breakdown <span aria-hidden="true">&rarr;</span></button></div><p class="mt-1 text-sm text-slate-500">Share of paid revenue</p></div><div class="flex flex-col items-center gap-6 sm:flex-row sm:justify-center"><div class="relative size-44 shrink-0" role="group" aria-label="@Model.PaymentDonutLabel()">@Html.Raw(Model.PaymentDonutSegments())<button type="button" data-analytics-kind="cashless" aria-haspopup="dialog" aria-label="View cashless sales share and source payments" class="absolute inset-7 flex flex-col items-center justify-center rounded-full bg-white"><strong class="text-2xl font-semibold tabular-nums text-slate-950">@Model.CashlessPercent</strong><span class="text-xs text-slate-500">cashless</span></button></div><div class="w-full max-w-60 space-y-4">
+                    @foreach (var row in Model.Report.PaymentMethods)
+                    {
+                        <button type="button" class="analytics-row" data-analytics-kind="payment" data-analytics-key="@row.Method" aria-haspopup="dialog"><span class="flex items-center gap-2 text-sm font-medium text-slate-900"><span class="@Model.PaymentDotClass(row.Method)" aria-hidden="true"></span>@Model.PaymentName(row.Method)</span><span class="block mt-1 pl-4 text-sm tabular-nums text-slate-600">@Model.Money(row.Sales) &middot; @row.Orders orders</span></button>
+                    }
+                    
+                    @if (Model.Report.PaymentMethods.Count == 0)
+                    {
+                        <div class="text-sm text-slate-500">No paid orders in this period.</div>
+                    }
+                    </div></div></section>
+            </div>
+
+            <div class="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="outcomesHeading" data-analytics-surface="placed">
+                    <div class="flex flex-wrap items-center justify-between gap-x-3"><h2 id="outcomesHeading" class="text-lg font-semibold text-slate-950">Order outcomes</h2><button type="button" class="analytics-view" data-analytics-kind="placed" aria-haspopup="dialog">View breakdown <span aria-hidden="true">&rarr;</span></button></div>
+                    <button type="button" class="analytics-row mt-1 text-sm text-slate-500" data-analytics-kind="placed" aria-haspopup="dialog">@AnalyticsPage.Count(Model.Report.PlacedOrders) orders placed in this period</button>
+                    
+                    @if (Model.Report.PlacedOrders == 0)
+                    {
+                        <div class="flex h-52 items-center justify-center text-sm text-slate-500">No orders placed in this period.</div>
+                    }
+                    
+                    @Html.Raw(Model.OutcomeChart)
+                    <p class="mt-5 text-xs leading-5 text-slate-500">Orders placed in this period, by payment status.</p>
+                    
+                    @if (Model.OtherOrders > 0)
+                    {
+                        <button type="button" data-analytics-kind="awaiting" aria-haspopup="dialog" class="mt-1 text-xs leading-5 text-slate-500">@AnalyticsPage.Count(Model.OtherOrders) orders remain unpaid.</button>
+                    }
+                    
+                </section>
+                <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-1">
+                    <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="paidOutcomeHeading" data-analytics-surface="converted">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3"><h3 id="paidOutcomeHeading" class="flex items-center gap-2 text-sm font-medium text-slate-700"><span class="size-2 rounded-full bg-emerald-600" aria-hidden="true"></span>Paid orders</h3><button type="button" class="analytics-view" data-analytics-kind="converted" aria-haspopup="dialog">View records <span aria-hidden="true">&rarr;</span></button></div>
+                        <div class="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><strong class="text-3xl font-semibold tabular-nums text-slate-950">@AnalyticsPage.Count(Model.Report.ConvertedOrders)</strong><button type="button" class="min-h-11 text-sm tabular-nums text-emerald-700" data-analytics-kind="conversion" aria-haspopup="dialog">@Model.ConversionPercent of placed orders</button></div>
+                        <p class="mt-3 break-words text-sm tabular-nums text-slate-600">@Model.Money(Model.Report.ConvertedValue) paid value</p>
+                    </section>
+                    <section class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-6" aria-labelledby="expiredOutcomeHeading" data-analytics-surface="expired">
+                        <div class="flex flex-wrap items-center justify-between gap-x-3"><h3 id="expiredOutcomeHeading" class="flex items-center gap-2 text-sm font-medium text-slate-700"><span class="size-2 rounded-full bg-amber-500" aria-hidden="true"></span>Expired orders</h3><button type="button" class="analytics-view" data-analytics-kind="expired" aria-haspopup="dialog">View records <span aria-hidden="true">&rarr;</span></button></div>
+                        <div class="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><strong class="text-3xl font-semibold tabular-nums text-slate-950">@AnalyticsPage.Count(Model.Report.ExpiredOrders)</strong><span class="text-sm tabular-nums text-amber-700">@Model.ExpiredPercent of placed orders</span></div>
+                        <p class="mt-3 break-words text-sm tabular-nums text-slate-600">@Model.Money(Model.Report.ExpiredValue) unpaid value</p>
+                    </section>
+                </div>
+            </div>
+    </main>
+    <div id="analyticsExportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="analyticsExportTitle" aria-hidden="true">
+        <form asp-action="ExportAnalytics" method="get" class="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-lg">
+            <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <h2 id="analyticsExportTitle" class="text-base font-semibold text-slate-950">Export analytics</h2>
+                <button type="button" class="flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100" data-modal-dismiss="true" aria-label="Close export options"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+            </div>
+            <div class="px-5 py-5">
+                <label for="ddlExportPeriod" class="mb-2 block text-sm font-medium text-slate-700">Choose a period</label>
+                <select id="ddlExportPeriod" name="period" aria-controls="analyticsExportDates" class="block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+                    @foreach (var entry in AnalyticsPage.PeriodNames)
+                    {
+                        <option value="@entry.Key" selected="@(Model.Period == entry.Key)">@entry.Value</option>
+                    }
+                    <option value="custom">Custom date range</option>
+                </select>
+                <fieldset id="analyticsExportDates" data-max-days="@AnalyticsService.MaxReportDays" aria-describedby="analyticsExportDateHelp" class="mt-4">
+                    <legend class="sr-only">Custom date range</legend>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="min-w-0">
+                            <label for="analyticsExportStart" class="mb-2 block text-sm font-medium text-slate-700">Start date</label>
+                            <input id="analyticsExportStart" name="startDate" type="date" min="1900-01-01" max="9999-12-30" class="block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" />
+                        </div>
+                        <div class="min-w-0">
+                            <label for="analyticsExportEnd" class="mb-2 block text-sm font-medium text-slate-700">End date</label>
+                            <input id="analyticsExportEnd" name="endDate" type="date" min="1900-01-01" max="9999-12-30" class="block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" />
+                        </div>
+                    </div>
+                    <p id="analyticsExportDateHelp" class="mt-2 text-xs leading-5 text-slate-500">Choose Custom date range to include both dates in Philippine time, up to @AnalyticsService.MaxReportDays days.</p>
+                </fieldset>
+                <p class="mt-3 text-xs leading-5 text-slate-500">Excel includes the overview, sales trend, products, categories, and payments.</p>
+            </div>
+            <div class="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                <button type="button" class="rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" data-modal-dismiss="true">Cancel</button>
+                <button type="submit" class="cursor-pointer rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Download Excel</button>
+            </div>
+        </form>
+    </div>
+    <div id="analyticsDetailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="analyticsDetailTitle" aria-describedby="analyticsDetailDescription" aria-hidden="true" data-endpoint="@Url.Action("AnalyticsDetails")" data-period="@Model.Period" data-period-label="@Model.PeriodLabel">
+        <div class="analytics-detail-shell">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4">
+                <div class="min-w-0"><button id="analyticsDetailBack" type="button" class="mb-2 min-h-11 text-sm font-medium text-blue-700" hidden>&larr; Back to breakdown</button><h2 id="analyticsDetailTitle" tabindex="-1" class="break-words text-lg font-semibold text-slate-950">Analytics details</h2><p id="analyticsDetailPeriod" class="mt-1 text-xs text-slate-600"></p></div>
+                <button type="button" class="flex size-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100" data-modal-dismiss="true" aria-label="Close analytics details"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+            </div>
+            <div class="analytics-detail-body">
+                <p id="analyticsDetailDescription" class="text-sm leading-6 text-slate-600"></p>
+                <p id="analyticsDetailSummary" class="mt-3 rounded-lg bg-slate-50 p-3 text-sm font-medium leading-6 text-slate-900"></p>
+                <p id="analyticsDetailStatus" class="py-6 text-sm text-slate-700" role="status" aria-live="polite"></p>
+                <button id="analyticsDetailRetry" type="button" class="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-medium" hidden>Try again</button>
+                <div id="analyticsDetailContent" hidden>
+                    <div class="my-4"><label for="analyticsDetailSearch" class="mb-2 block text-sm font-medium text-slate-700">Search this view</label><input id="analyticsDetailSearch" type="search" placeholder="Search records" class="min-h-11 w-full rounded-md border border-slate-300 px-3 text-sm" /></div>
+                    <div class="overflow-x-auto" role="region" aria-label="Analytics data table" tabindex="0"><table id="analyticsDetailTable" class="analytics-detail-table"></table></div>
+                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3"><p id="analyticsDetailCount" class="text-xs text-slate-600" aria-live="polite"></p><div class="flex gap-2"><button id="analyticsDetailPrevious" type="button" class="min-h-11 rounded-md border border-slate-300 px-3 text-sm">Previous</button><button id="analyticsDetailNext" type="button" class="min-h-11 rounded-md border border-slate-300 px-3 text-sm">Next</button></div></div>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-4"><p class="text-xs text-slate-600">Exports all rows in this view.</p><div class="flex gap-2"><button type="button" class="min-h-11 rounded-md border border-slate-300 px-4 text-sm font-medium text-slate-700" data-modal-dismiss="true">Close</button><button id="analyticsDetailExport" type="button" class="min-h-11 rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-800" disabled>Export Excel</button></div></div>
+        </div>
+    </div>
+    @section Scripts {
+    <script src="~/Scripts/app/admin/analytics.js" asp-append-version="true" defer></script>
+}
