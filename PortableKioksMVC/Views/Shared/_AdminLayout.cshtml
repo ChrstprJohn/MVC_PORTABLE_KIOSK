@@ -1,0 +1,157 @@
+@{
+    Layout = "_Layout";
+    var activeAction = ViewData["AdminAction"] as string ?? ViewContext.RouteData.Values["action"]?.ToString();
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+}
+
+@section Head {
+    @await RenderSectionAsync("Head", required: false)
+}
+
+
+
+    <div class="-m-3 grid min-h-screen grid-cols-1 bg-slate-50 text-slate-900 md:-mx-6 md:-my-4 lg:grid-cols-[248px_minmax(0,1fr)]">
+        <aside class="relative z-20 flex flex-col gap-6 border-b border-slate-200 bg-white px-4 py-4 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r lg:px-5 lg:py-6" aria-label="Admin navigation">
+            <a href="~/Admin/Orders" class="flex items-center gap-3 rounded-lg px-1 py-1 no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600" aria-label="Portable Kiosk admin workspace">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-slate-900">
+                    <img src="~/Content/images/portable-kiosk-logo.png" alt="" width="36" height="36" class="size-9 object-contain" />
+                </span>
+                <span class="min-w-0">
+                    <strong class="block text-base font-semibold tracking-tight text-slate-950">Portable Kiosk</strong>
+                    <span class="mt-0.5 block text-xs font-medium text-slate-500">Admin workspace</span>
+                </span>
+            </a>
+
+            <nav class="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible" aria-label="Workspace">
+                <a asp-controller="Admin" asp-action="CatalogConfig" aria-current="@(activeAction == "CatalogConfig" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0 text-slate-500 group-aria-[current=page]/nav:text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></svg>
+                    Catalog setup
+                </a>
+
+                <a asp-controller="Admin" asp-action="Orders" aria-current="@(activeAction == "Orders" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0 text-slate-500 group-aria-[current=page]/nav:text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z" /><path d="M8.5 8h7M8.5 12h7M8.5 16h4" /></svg>
+                    Orders
+                </a>
+
+                <a asp-controller="Admin" asp-action="Analytics" aria-current="@(activeAction == "Analytics" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0 text-slate-500 group-aria-[current=page]/nav:text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5h16M6.5 16V10m5 6V5m5 11v-4" /></svg>
+                    Analytics
+                </a>
+
+                <a asp-controller="Admin" asp-action="Products" aria-current="@(activeAction == "Products" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0 text-slate-500 group-aria-[current=page]/nav:text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Z" /><path d="m3.8 7.7 8.2 4.4 8.2-4.4M12 12v9" /></svg>
+                    Products
+                </a>
+
+                <a asp-controller="Admin" asp-action="StaffAccounts" aria-current="@(activeAction == "StaffAccounts" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0 text-slate-500 group-aria-[current=page]/nav:text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20" /><circle cx="10" cy="7.5" r="3.5" /><path d="M16 4.2a3.5 3.5 0 0 1 0 6.6M20 20v-1.5a3.5 3.5 0 0 0-2.7-3.4" /></svg>
+                    Staff accounts
+                </a>
+                <a asp-controller="Admin" asp-action="WebsiteQr" aria-current="@(activeAction == "WebsiteQr" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0 text-slate-500 group-aria-[current=page]/nav:text-amber-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1" /><rect x="15" y="3" width="6" height="6" rx="1" /><rect x="3" y="15" width="6" height="6" rx="1" /><path d="M15 15h3v3h3v3h-6v-3M21 15v-3M12 3v3M3 12h6M12 9v6" /></svg>
+                    Website QR code
+                </a>
+                <a asp-controller="Admin" asp-action="Settings" aria-current="@(activeAction == "Settings" ? "page" : null)"
+                    class="group/nav flex min-h-11 min-w-max items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 aria-[current=page]:bg-amber-100 aria-[current=page]:font-semibold aria-[current=page]:text-amber-900 aria-[current=page]:hover:bg-amber-100 lg:min-w-0">
+                    <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.9l.06.06-2.1 2.1-.06-.06a1.7 1.7 0 0 0-1.9-.34 1.7 1.7 0 0 0-1 1.55V21h-3v-.79a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.9.34l-.06.06-2.1-2.1.06-.06A1.7 1.7 0 0 0 7.1 15a1.7 1.7 0 0 0-1.55-1H5v-3h.55A1.7 1.7 0 0 0 7.1 10a1.7 1.7 0 0 0-.34-1.9L6.7 8.04l2.1-2.1.06.06a1.7 1.7 0 0 0 1.9.34 1.7 1.7 0 0 0 1-1.55V4h3v.79a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.9-.34l.06-.06 2.1 2.1-.06.06a1.7 1.7 0 0 0-.34 1.9 1.7 1.7 0 0 0 1.55 1H21v3h-.79A1.7 1.7 0 0 0 19.4 15Z" /></svg>
+                    Settings
+                </a>
+            </nav>
+
+            <details data-admin-profile-menu class="group relative mt-auto border-t border-slate-200 pt-4 lg:mx-1">
+                <summary class="flex min-h-14 w-full cursor-pointer list-none items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400 [&::-webkit-details-marker]:hidden">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700" aria-hidden="true">
+                        <svg class="size-5 fill-none stroke-current" viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.25" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                        <strong class="block truncate text-sm font-semibold text-slate-900">@User.Identity?.Name</strong>
+                        <span class="mt-0.5 block text-xs font-medium text-slate-500">Admin</span>
+                    </span>
+                    <svg aria-hidden="true" class="size-4 shrink-0 fill-none stroke-slate-500 transition-transform group-open:rotate-180" viewBox="0 0 20 20" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7.5 5 5 5-5" /></svg>
+                </summary>
+                <div class="absolute bottom-full left-0 right-0 z-30 mb-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                    <a href="~/Account/Login"
+                        class="flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-slate-700 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-slate-400">
+                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14" /></svg>
+                        <span>Choose workspace</span>
+                    </a>
+                    <form asp-controller="Account" asp-action="SignOut" method="post">
+                        <button type="submit" class="w-full flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-slate-700 no-underline transition-colors hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-slate-400">
+                        <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6" /></svg>
+                        <span>Sign out</span>
+                    </button>
+                    </form>
+                </div>
+            </details>
+        </aside>
+
+        <div class="min-w-0 px-4 py-6 sm:px-6 lg:px-8">
+            @RenderBody()
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var profileMenu = document.querySelector("[data-admin-profile-menu]");
+            if (!profileMenu) return;
+
+            document.addEventListener("click", function (event) {
+                if (profileMenu.open && !profileMenu.contains(event.target)) {
+                    profileMenu.open = false;
+                }
+            });
+
+            document.addEventListener("keydown", function (event) {
+                if (event.key === "Escape" && profileMenu.open) {
+                    profileMenu.open = false;
+                    var trigger = profileMenu.querySelector("summary");
+                    if (trigger) trigger.focus();
+                }
+            });
+        }());
+    </script>
+
+    <div id="adminAlertModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" tabindex="-1" aria-hidden="true" aria-labelledby="adminAlertTitle" aria-describedby="adminAlertMessage" data-modal-backdrop="static" data-modal-keyboard="false">
+        <div class="w-full max-w-md">
+            <div class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <span id="adminAlertIcon" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-700" aria-hidden="true">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>
+                        </span>
+                        <h2 id="adminAlertTitle" class="truncate text-base font-semibold text-slate-950">Information</h2>
+                    </div>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close alert">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                    </button>
+                </div>
+                <div class="overflow-y-auto p-5">
+                    <p id="adminAlertMessage" class="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700"></p>
+                </div>
+                <div class="flex justify-end border-t border-slate-200 px-5 py-4">
+                    <button id="adminAlertConfirm" type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-blue-700 bg-blue-700 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" data-modal-dismiss="true" autofocus>OK</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+@section Scripts {
+    <script src="~/Scripts/app/admin/alert.js" asp-append-version="true"></script>
+    @if (success is not null || error is not null)
+    {
+        <span id="adminFlash" data-type="@(error is null ? "success" : "error")" data-message="@(error ?? success)" hidden></span>
+        <script>
+            const flash = document.getElementById("adminFlash");
+            window.AdminAlert?.show({ type: flash.dataset.type, message: flash.dataset.message });
+        </script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+}
