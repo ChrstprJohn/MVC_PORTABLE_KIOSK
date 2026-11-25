@@ -1,0 +1,48 @@
+@using PortableKioksMVC.Models.ViewModels
+@model KioskReceiptViewModel
+@{
+    ViewData["Title"] = "Order complete";
+    Layout = "_KioskLayout";
+}
+
+<form id="finish-form" method="post" hidden action="@Url.Action("Finish", "Kiosk")">
+    @Html.AntiForgeryToken()
+</form>
+
+<main class="complete-page" aria-labelledby="completeHeading">
+    <section class="complete-receipt" aria-label="Order confirmation">
+        <div class="complete-receipt-printer" aria-hidden="true"></div>
+        <div class="complete-receipt-paper">
+            <h1 id="completeHeading" class="complete-order-title">YOUR ORDER NUMBER</h1>
+            <p class="complete-order-number">#@Model.OrderNumber</p>
+            <p class="complete-order-type">@Model.OrderType / @Model.Fulfillment</p>
+            <ul class="complete-order-items">
+                @foreach (var item in Model.Items)
+                {
+                    <li>@item.Quantity × @item.ProductName</li>
+                }
+            </ul>
+            <p class="complete-instruction">@Model.Instruction</p>
+        </div>
+        @if (Model.RemainingMilliseconds is long remaining)
+        {
+            var seconds = (remaining + 999) / 1000;
+            var expired = seconds == 0;
+            <div class="complete-expiry" id="completeExpiry" data-remaining-ms="@remaining">
+                <p class="complete-expiry-line">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    <span id="completeExpiryLabel">@(expired ? "Order number expired" : "Order number expires in")</span>
+                    <span id="completeExpiryTime" class="complete-expiry-time" role="timer" aria-live="off">@($"{seconds / 60:00}:{seconds % 60:00}")</span>
+                </p>
+                <p id="completeExpiryHint" class="complete-expiry-hint" role="status">@(expired ? "Start a new order to get a new number." : "Pay at the counter before the timer runs out.")</p>
+            </div>
+        }
+    </section>
+</main>
+<footer class="kiosk-flow-footer kiosk-cta-footer"><div class="kiosk-flow-footer-inner kiosk-cta-footer-inner">
+        <input type="submit" form="finish-form" value="Done — Start New Order" class="kiosk-cta-button kiosk-cta-button-primary kiosk-flow-primary kiosk-flow-finish" />
+    </div></footer>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/app/user/complete.js")?v=1"></script>
+}

@@ -1,0 +1,72 @@
+@using PortableKiosk.Core.Models
+@using PortableKioksMVC.Models.ViewModels
+@{
+    Layout = "_Layout";
+    var cart = ViewData["KioskCart"] as Cart;
+    var action = Context.Request.RouteValues["action"]?.ToString();
+    var shellClass = cart is not null
+        ? "user-kiosk-shell group/menu @container/menu relative mx-auto h-dvh min-h-0 w-full max-w-none overflow-hidden bg-slate-50 text-slate-900 shadow-[0_0_40px_rgba(15,23,42,0.12)]"
+        : action switch
+        {
+            "Cart" => "user-kiosk-shell @container/menu relative mx-auto h-dvh min-h-0 w-full max-w-none overflow-x-hidden overflow-y-auto bg-slate-50 text-slate-900 shadow-[0_0_40px_rgba(15,23,42,0.12)]",
+            "OrderType" => "user-kiosk-shell relative mx-auto min-h-screen min-h-dvh w-full max-w-none overflow-x-hidden bg-slate-50 text-slate-900 shadow-[0_0_40px_rgba(15,23,42,0.12)]",
+            _ => "user-kiosk-shell relative mx-auto min-h-screen min-h-dvh w-full max-w-none overflow-x-hidden bg-slate-50 text-slate-900"
+        };
+}
+
+@section Head {
+    @await RenderSectionAsync("Head", required: false)
+}
+
+@if (cart is not null)
+{
+    <form id="cancel-order-form" method="post" hidden action="@Url.Action("Cancel", "Kiosk")">
+        @Html.AntiForgeryToken()
+    </form>
+}
+<div id="userKioskShell" class="@shellClass">
+    @if (cart is not null)
+    {
+        <header id="userKioskHeader" class="user-kiosk-header h-0 min-h-0 bg-transparent p-0">
+            <div id="userKioskActions" class="user-kiosk-actions kiosk-cta-footer kiosk-cta-footer-menu">
+                <a class="user-kiosk-cart-info inline-flex items-center gap-[clamp(0.35rem,2.2cqw,1.25rem)] rounded-[clamp(0.5rem,0.75cqw,1.25rem)] px-1 py-1 text-slate-900 no-underline transition-opacity hover:opacity-95 group-has-[.menu-layout]/menu:gap-[clamp(0.35rem,2.5cqw,1.75rem)]" href="@Url.Action("Cart", "Kiosk")" aria-label="View shopping cart">
+                    <span class="user-kiosk-cart-icon-wrapper relative inline-flex shrink-0 items-center justify-center" aria-hidden="true">
+                        <span class="user-kiosk-cart-icon-pill flex h-[clamp(2rem,5cqw,4.75rem)] w-[clamp(2rem,5cqw,4.75rem)] shrink-0 items-center justify-center rounded-[clamp(0.5rem,0.75cqw,1.25rem)] border border-amber-200 bg-amber-50 text-amber-700 [&_svg]:h-[clamp(1rem,2.5cqw,2.5rem)] [&_svg]:w-[clamp(1rem,2.5cqw,2.5rem)] group-has-[.menu-layout]/menu:h-[clamp(2rem,7cqw,12rem)] group-has-[.menu-layout]/menu:w-[clamp(2rem,7cqw,12rem)] max-[480px]:h-8 max-[480px]:w-8 group-has-[.menu-layout]/menu:rounded-[clamp(0.5rem,3cqw,5rem)] max-[480px]:rounded-lg group-has-[.menu-layout]/menu:[&_svg]:h-[clamp(1rem,3.5cqw,6rem)] group-has-[.menu-layout]/menu:[&_svg]:w-[clamp(1rem,3.5cqw,6rem)] max-[480px]:[&_svg]:h-4 max-[480px]:[&_svg]:w-4">
+                            <svg class="kiosk-bag-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <path d="M16 10a4 4 0 0 1-8 0"></path>
+                            </svg>
+                        </span>
+                        @if (cart.TotalQuantity > 0)
+                        {
+                            <span class="user-kiosk-cart-badge">@(cart.TotalQuantity > 9 ? "9+" : cart.TotalQuantity.ToString())</span>
+                        }
+                    </span>
+                    <span class="user-kiosk-cart-text inline-flex items-center">
+                        <strong class="user-kiosk-cart-total whitespace-nowrap text-[clamp(0.95rem,2.4cqw,3.5rem)] font-black leading-none tracking-tight text-slate-900 group-has-[.menu-layout]/menu:text-[clamp(0.95rem,3.5cqw,6rem)] max-[480px]:text-sm">@KioskMoney.Format(cart.TotalAmount)</strong>
+                    </span>
+                </a>
+
+                <div class="user-kiosk-action-buttons flex items-center gap-[clamp(0.25rem,1.5cqw,1.5rem)] group-has-[.menu-layout]/menu:gap-[clamp(0.25rem,1.75cqw,1.75rem)]">
+                    <input type="submit" form="cancel-order-form" value="Cancel order" class="user-cancel-button kiosk-cta-button kiosk-cta-button-secondary kiosk-cta-button-danger" data-confirm-cancel="true" />
+
+                    <a id="lnkCart"
+                        class="user-checkout-button group/cart kiosk-cta-button kiosk-cta-button-primary"
+                        aria-label="Checkout"
+                        href="@Url.Action("Cart", "Kiosk")">
+                        <span>Checkout</span>
+                        <svg class="user-checkout-arrow h-[clamp(0.75rem,2.2cqw,3rem)] w-[clamp(0.75rem,2.2cqw,3rem)] max-[480px]:h-3.5 max-[480px]:w-3.5 transition-transform group-hover/cart:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </a>
+                </div>
+            </div>
+        </header>
+    }
+
+    @RenderBody()
+</div>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/app/user/kiosk.js")?v=3"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+}

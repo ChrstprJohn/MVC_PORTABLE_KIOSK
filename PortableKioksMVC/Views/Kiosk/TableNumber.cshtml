@@ -1,0 +1,46 @@
+@using PortableKioksMVC.Models.ViewModels
+@model KioskFulfillmentViewModel
+@{
+    ViewData["Title"] = "Table locator";
+    Layout = "_KioskLayout";
+}
+
+<form id="locator-form" method="post" hidden action="@Url.Action("TableNumber", "Kiosk")">
+    @Html.AntiForgeryToken()
+</form>
+
+<main class="table-number-page" aria-labelledby="tableNumberHeading">
+    <section class="table-number-panel">
+        <h1 id="tableNumberHeading">Enter your table locator number</h1>
+
+        <label for="txtTableNumber" class="sr-only">Table locator number</label>
+        <input type="text" id="txtTableNumber" name="tableNumber" form="locator-form" maxlength="20" value="@Model.TableNumber" class="table-number-input" inputmode="none" autocomplete="off" data-table-keypad-input="true" aria-label="Table locator number" />
+
+        <div class="table-number-keypad" data-table-keypad aria-label="Number keypad">
+            <button type="button" data-table-key="1">1</button>
+            <button type="button" data-table-key="2">2</button>
+            <button type="button" data-table-key="3">3</button>
+            <button type="button" data-table-key="4">4</button>
+            <button type="button" data-table-key="5">5</button>
+            <button type="button" data-table-key="6">6</button>
+            <button type="button" data-table-key="7">7</button>
+            <button type="button" data-table-key="8">8</button>
+            <button type="button" data-table-key="9">9</button>
+            <button type="button" data-table-key="clear" class="table-keypad-utility">Clear</button>
+            <button type="button" data-table-key="0">0</button>
+            <button type="button" data-table-key="backspace" class="table-keypad-utility" aria-label="Delete last digit">⌫</button>
+        </div>
+
+        @if (Model.Error is not null)
+        {
+            <span class="kiosk-alert kiosk-alert-error" role="alert">@Model.Error</span>
+        }
+    </section>
+</main>
+<footer class="kiosk-flow-footer kiosk-cta-footer"><div class="kiosk-flow-footer-inner kiosk-cta-footer-inner">
+        @if (Model.AllowBack)
+        {
+            <a id="lnkBackToFulfillment" href="@Url.Action("Fulfillment", "Kiosk")" class="kiosk-cta-button kiosk-cta-button-secondary kiosk-flow-back">Back</a>
+        }
+        <input type="submit" form="locator-form" value="Go" class="kiosk-cta-button kiosk-cta-button-primary kiosk-flow-primary" />
+    </div></footer>

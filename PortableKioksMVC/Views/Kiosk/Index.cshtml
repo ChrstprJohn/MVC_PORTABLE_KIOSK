@@ -1,0 +1,45 @@
+@model bool
+@{
+    ViewData["Title"] = "Welcome";
+}
+
+<form id="start-order-form" method="post" hidden action="@Url.Action("Start", "Kiosk")">
+    @Html.AntiForgeryToken()
+</form>
+
+@section Head {
+    <link rel="stylesheet" href="@Url.Content("~/Content/css/welcome-hero.css")?v=3" />
+}
+
+<main class="kiosk-attract-page" aria-labelledby="welcomeHeading">
+    <picture class="kiosk-attract-art" aria-hidden="true">
+        <source media="(min-aspect-ratio: 6/5)" srcset="@Url.Content("~/Content/images/hero/kiosk-hero-desktop.webp")" type="image/webp" width="1536" height="1024" />
+        <img src="@Url.Content("~/Content/images/hero/kiosk-hero-mobile.webp")" alt="" width="1024" height="1536" fetchpriority="high" decoding="async" />
+    </picture>
+
+    <header class="kiosk-attract-brand">
+        <img src="@Url.Content("~/Content/images/portable-kiosk-logo.png")" alt="" width="48" height="48" />
+        <span>Portable Kiosk</span>
+    </header>
+
+    <div class="kiosk-attract-content">
+        <div class="kiosk-attract-copy">
+            <h1 id="welcomeHeading">Welcome to<br />Portable Kiosk.</h1>
+            <p>Choose your meal to get started.</p>
+        </div>
+
+        <div class="kiosk-attract-actions">
+            @if (!Model)
+            {
+                <div class="kiosk-attract-unavailable" role="status">
+                    <h2>Kiosk temporarily unavailable</h2>
+                    <p>Please place your order with a crew member at the counter.</p>
+                </div>
+            }
+            @if (Model)
+            {
+                <input type="submit" form="start-order-form" value="Start order" class="kiosk-start-order" />
+            }
+        </div>
+    </div>
+</main>
