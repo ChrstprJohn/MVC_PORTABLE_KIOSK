@@ -1,0 +1,256 @@
+@using PortableKioksMVC.Models.Admin
+@model OrdersPage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Orders";
+}
+
+<main class="mx-auto w-full max-w-7xl" aria-labelledby="ordersHeading">
+        <header class="mb-7">
+            <h1 id="ordersHeading" class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Orders</h1>
+            <p class="mt-1 text-sm text-slate-500">View orders and payments.</p>
+        </header>
+
+        <search aria-label="Search and filter orders">
+        <form asp-action="Orders" method="get" id="orderFilters" class="mb-5 grid items-end gap-x-4 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="min-w-0" aria-label="Search orders">
+                <label for="txtOrderSearch" class="mb-1.5 block text-xs font-medium text-slate-600">Search by order number</label>
+                <div class="flex gap-2">
+                    <input id="txtOrderSearch" type="search" name="search" value="@Model.Filters.Search" maxlength="20" spellcheck="false" class="block h-10 min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" placeholder="Enter order number" />
+                    <button type="submit" class="inline-flex h-10 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Search</button>
+                </div>
+            </div>
+
+            <div class="min-w-0" aria-label="Filter orders by payment status">
+                <label for="ddlPaymentStatus" class="mb-1.5 block text-xs font-medium text-slate-600">Payment status</label>
+                <div class="min-w-0">
+                    <select id="ddlPaymentStatus" name="paymentStatus" class="block h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Filters.PaymentStatus))">All payment statuses</option>
+                    <option value="PAID" selected="@(Model.Filters.PaymentStatus == "PAID")">Paid</option>
+                    <option value="PENDING" selected="@(Model.Filters.PaymentStatus == "PENDING")">Pending</option>
+                    <option value="EXPIRED" selected="@(Model.Filters.PaymentStatus == "EXPIRED")">Expired</option>
+                    <option value="FAILED" selected="@(Model.Filters.PaymentStatus == "FAILED")">Failed</option>
+                    <option value="CANCELLED" selected="@(Model.Filters.PaymentStatus == "CANCELLED")">Cancelled</option>
+                </select>
+                </div>
+            </div>
+            <div class="min-w-0">
+                <label for="ddlKitchenStatus" class="mb-1.5 block text-xs font-medium text-slate-600">Kitchen status</label>
+                <select id="ddlKitchenStatus" name="kitchenStatus" class="block h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Filters.KitchenStatus))">All kitchen statuses</option>
+                    <option value="AWAITING_PAYMENT" selected="@(Model.Filters.KitchenStatus == "AWAITING_PAYMENT")">Awaiting payment</option>
+                    <option value="QUEUED" selected="@(Model.Filters.KitchenStatus == "QUEUED")">Queued</option>
+                    <option value="PREPARING" selected="@(Model.Filters.KitchenStatus == "PREPARING")">Preparing</option>
+                    <option value="SERVING" selected="@(Model.Filters.KitchenStatus == "SERVING")">Serving</option>
+                    <option value="COMPLETED" selected="@(Model.Filters.KitchenStatus == "COMPLETED")">Completed</option>
+                    <option value="CANCELLED" selected="@(Model.Filters.KitchenStatus == "CANCELLED")">Cancelled</option>
+                    <option value="EXPIRED" selected="@(Model.Filters.KitchenStatus == "EXPIRED")">Expired</option>
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="ddlOrderType" class="mb-1.5 block text-xs font-medium text-slate-600">Order type</label>
+                <select id="ddlOrderType" name="orderType" class="block h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Filters.OrderType))">All order types</option>
+                    <option value="DINE_IN" selected="@(Model.Filters.OrderType == "DINE_IN")">Dine in</option>
+                    <option value="TAKEOUT" selected="@(Model.Filters.OrderType == "TAKEOUT")">Takeout</option>
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="ddlFulfillment" class="mb-1.5 block text-xs font-medium text-slate-600">Fulfillment</label>
+                <select id="ddlFulfillment" name="fulfillment" class="block h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Filters.Fulfillment))">All fulfillment methods</option>
+                    <option value="COUNTER_PICKUP" selected="@(Model.Filters.Fulfillment == "COUNTER_PICKUP")">Counter pickup</option>
+                    <option value="TABLE_SERVICE" selected="@(Model.Filters.Fulfillment == "TABLE_SERVICE")">Table service</option>
+                </select>
+            </div>
+            <div class="min-w-0">
+                <label for="ddlPaymentMethod" class="mb-1.5 block text-xs font-medium text-slate-600">Payment method</label>
+                <select id="ddlPaymentMethod" name="paymentMethod" class="block h-10 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200">
+                    <option value="" selected="@(string.IsNullOrEmpty(Model.Filters.PaymentMethod))">All payment methods</option>
+                    <option value="CASH_COUNTER" selected="@(Model.Filters.PaymentMethod == "CASH_COUNTER")">Cash at counter</option>
+                    <option value="CASHLESS" selected="@(Model.Filters.PaymentMethod == "CASHLESS")">Cashless</option>
+                </select>
+            </div>
+        </form>
+        </search>
+
+        <section class="overflow-hidden rounded-lg border border-slate-200 bg-white" aria-labelledby="ordersTableHeading">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+                <h2 id="ordersTableHeading" class="text-sm font-semibold text-slate-950">Orders</h2>
+                <span class="text-xs text-slate-500">@Model.TotalRows @(Model.TotalRows == 1 ? "order" : "orders")</span>
+            </div>
+
+            <div class="w-full overflow-x-auto">
+                @if (Model.Rows.Count == 0)
+                {
+                    <div class="px-5 py-12 text-center">
+                            <p class="text-sm font-medium text-slate-800">No orders found</p>
+                            <p class="mt-1 text-sm text-slate-500">Try another order number or filter.</p>
+                        </div>
+                }
+                else
+                {
+                    <table id="gridOrders" class="w-full min-w-[1240px] table-auto border-collapse text-left text-sm [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-white [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:text-slate-500 [&_td]:break-words [&_td]:px-4 [&_td]:py-2.5 [&_td]:text-slate-700 [&_tbody_tr]:border-b [&_tbody_tr]:border-slate-100 [&_tbody_tr:hover]:bg-slate-50 [&_tbody_tr:last-child]:border-b-0">
+                        <thead><tr>
+                            <th scope="col" class="whitespace-nowrap" style="width:1%">Order number</th>
+                            <th scope="col" style="width:160px">Placed</th>
+                            <th scope="col" style="width:160px">Expires at</th>
+                            <th scope="col" style="width:180px">Processed by</th>
+                            <th scope="col" style="width:90px">Type</th>
+                            <th scope="col" style="width:145px">Fulfillment</th>
+                            <th scope="col" style="width:140px">Kitchen</th>
+                            <th scope="col" style="width:125px">Payment status</th>
+                            <th scope="col" style="width:150px">Payment method</th>
+                            <th scope="col" class="text-right" style="width:110px">Total</th>
+                            <th scope="col" class="text-right" style="width:72px">Action</th>
+                        </tr></thead>
+                        <tbody>
+                            @foreach (var row in Model.Rows)
+                            {
+                                <tr>
+                                    <td class="whitespace-nowrap"><span class="font-medium tabular-nums text-slate-950">#@row.Order.OrderNumber</span></td>
+                                    <td><span class="block text-slate-800">@OrdersPage.FormatDate(row.Order.CreatedAt)</span></td>
+                                    <td><span class="block text-slate-800">@OrdersPage.FormatDate(row.ExpiresAt)</span></td>
+                                    <td><span class="block text-slate-800">@row.Order.PlacedByDisplay</span>
+                                <span class="mt-0.5 block text-xs text-slate-600">@row.Order.ProcessedByRoleDisplay</span></td>
+                                    <td>@OrdersPage.Humanize(row.Order.OrderType)</td>
+                                    <td>@OrdersPage.Fulfillment(row.Order)</td>
+                                    <td><span class='inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium @OrdersPage.KitchenClass(row.Order.KitchenStatus)'>@OrdersPage.Humanize(row.Order.KitchenStatus)</span></td>
+                                    <td><span class='inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium @OrdersPage.PaymentClass(row.Payment?.PaymentStatus)'>@OrdersPage.Humanize(row.Payment?.PaymentStatus)</span></td>
+                                    <td><span class="text-slate-800">@OrdersPage.PaymentMethod(row.Payment?.PaymentMethod)</span></td>
+                                    <td class="text-right"><span class="whitespace-nowrap font-medium tabular-nums text-slate-900">@OrdersPage.Money(row.Payment?.Amount)</span></td>
+                                    <td class="text-right"><a asp-action="Orders" asp-all-route-data="Model.Filters.LinkValues(Model.PageNumber, row.Order.OrderID)" aria-label="View details for order #@row.Order.OrderNumber" class="inline-flex size-8 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+                                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></svg>
+                                </a></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+            @if (Model.PageCount > 1)
+            {
+                <nav class="flex items-center gap-4 border-t border-slate-200 bg-white px-4 py-3 text-sm text-slate-600" aria-label="Order pages">
+                    @if (Model.PageNumber > 1)
+                    {
+                        <a asp-action="Orders" asp-all-route-data="Model.Filters.LinkValues(Model.PageNumber - 1)">Previous</a>
+                    }
+                    <span aria-current="page">Page @Model.PageNumber of @Model.PageCount</span>
+                    @if (Model.PageNumber < Model.PageCount)
+                    {
+                        <a asp-action="Orders" asp-all-route-data="Model.Filters.LinkValues(Model.PageNumber + 1)">Next</a>
+                    }
+                </nav>
+            }
+        </section>
+    </main>
+
+    @if (Model.Detail is { } detail)
+    {
+        var order = detail.Row.Order;
+        var payment = detail.Row.Payment;
+        <div id="orderDetailsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" tabindex="-1" aria-labelledby="orderDetailsModalLabel" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="w-full max-w-md">
+            <div class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-start justify-between gap-3 border-b border-dashed border-slate-300 px-5 py-4">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-950" id="orderDetailsModalLabel">Order details</h2>
+                        <p class="mt-0.5 text-sm text-slate-500">#@order.OrderNumber</p>
+                    </div>
+                    <button type="button" class="-mt-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close order details">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                    </button>
+                </div>
+
+                <div class="overflow-y-auto px-5 py-4">
+                    <div class="grid grid-cols-2 gap-4 border-b border-dashed border-slate-300 py-3">
+                        <div class="flex flex-col items-start gap-1">
+                            <span class="text-xs font-medium text-slate-500">Kitchen</span>
+                            <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium @OrdersPage.KitchenClass(order.KitchenStatus)">@OrdersPage.Humanize(order.KitchenStatus)</span>
+                        </div>
+                        <div class="flex flex-col items-start gap-1">
+                            <span class="text-xs font-medium text-slate-500">Payment</span>
+                            <span class="inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium @OrdersPage.PaymentClass(payment?.PaymentStatus)">@OrdersPage.Humanize(payment?.PaymentStatus)</span>
+                        </div>
+                    </div>
+
+                    <dl class="grid grid-cols-1 gap-x-6 gap-y-3 border-b border-dashed border-slate-300 py-4 sm:grid-cols-2">
+                        <div><dt class="text-xs font-medium text-slate-500">Processed by</dt><dd class="mt-1 break-words text-sm font-medium leading-5 text-slate-900">@order.PlacedByDisplay<span class="mt-0.5 block text-xs font-normal text-slate-600">@order.ProcessedByRoleDisplay</span></dd></div>
+                        <div><dt class="text-xs font-medium text-slate-500">Placed</dt><dd class="mt-1 text-sm font-medium leading-5 text-slate-900">@OrdersPage.FormatDate(order.CreatedAt)</dd></div>
+                        <div><dt class="text-xs font-medium text-slate-500">Expires at</dt><dd class="mt-1 text-sm font-medium leading-5 text-slate-900">@OrdersPage.FormatDate(detail.Row.ExpiresAt)</dd></div>
+                        <div><dt class="text-xs font-medium text-slate-500">Order type</dt><dd class="mt-1 text-sm font-medium leading-5 text-slate-900">@OrdersPage.Humanize(order.OrderType)</dd></div>
+                        <div><dt class="text-xs font-medium text-slate-500">Fulfillment</dt><dd class="mt-1 break-words text-sm font-medium leading-5 text-slate-900">@OrdersPage.Fulfillment(order)</dd></div>
+                        <div><dt class="text-xs font-medium text-slate-500">Payment method</dt><dd class="mt-1 text-sm font-medium leading-5 text-slate-900">@OrdersPage.PaymentMethod(payment?.PaymentMethod)</dd></div>
+                    </dl>
+
+                    <div class="pt-4">
+                        <h3 class="text-sm font-semibold text-slate-950">Items</h3>
+                        @if (detail.Items.Count > 0)
+                        {
+                        <div class="mt-2">
+                            <div class="divide-y divide-dashed divide-slate-300 border-t border-dashed border-slate-300">
+                                @foreach (var item in detail.Items)
+                                {
+                                        <div class="flex items-center gap-3 py-3">
+                                            @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                                            {
+                                                <img src="@Url.Content(item.ImagePath)" alt="@item.ProductName" class="size-10 shrink-0 rounded-md object-cover" />
+                                            }
+                                            else
+                                            {
+                                                <span class="inline-flex size-10 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-400"
+                                                aria-hidden="true">
+                                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="m5 17 4.5-4.5a1.5 1.5 0 0 1 2.1 0L14 15l1.5-1.5a1.5 1.5 0 0 1 2.1 0L20 16" /></svg>
+                                            </span>
+                                            }
+                                            <div class="min-w-0 flex-1">
+                                                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                                                    <p class="text-sm font-medium text-slate-900">@item.ProductName</p>
+                                                    <span class="text-xs text-slate-500">@item.DisplaySize</span>
+                                                </div>
+                                                <p class="mt-1 text-xs text-slate-500">@item.Quantity × @OrdersPage.Money(item.UnitPrice)</p>
+                                            </div>
+                                            <div class="shrink-0 text-right">
+                                                <p class="text-sm font-semibold tabular-nums text-slate-900">@OrdersPage.Money(item.LineTotal)</p>
+                                            </div>
+                                        </div>
+                                    }
+                            </div>
+                        </div>
+                        }
+                        else
+                        {
+                            <div class="mt-2 border-t border-dashed border-slate-300 py-3 text-sm text-slate-600">
+                            No item details were recorded for this order.
+                        </div>
+                        }
+                    </div>
+
+                    <div class="mt-4 border-t border-dashed border-slate-300 pt-3">
+                        <div class="flex items-baseline justify-between gap-4">
+                            <h3 class="text-sm font-semibold text-slate-950">TOTAL AMOUNT</h3>
+                            <p class="text-xl font-semibold tabular-nums tracking-tight text-slate-950">@OrdersPage.Money(payment?.Amount ?? detail.Items.Sum(item => item.LineTotal))</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end border-t border-dashed border-slate-300 px-5 py-3">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+
+@section Scripts {
+    <script>
+        const filters = document.getElementById("orderFilters");
+        filters.querySelectorAll("select").forEach(select => {
+            select.addEventListener("change", () => filters.requestSubmit());
+        });
+        const details = document.getElementById("orderDetailsModal");
+        if (details) {
+            window.AppModal.show(details);
+        }
+    </script>
+}
