@@ -1,0 +1,11 @@
+@model PortableKioksMVC.Models.ViewModels.PosViewModel
+@using PortableKioksMVC.Services
+<main class="mx-auto max-w-2xl px-5 pb-10 pt-4 sm:px-8">
+    <div class="receipt-preview"><div class="receipt-printer" aria-hidden="true"></div>
+    <section aria-label="Receipt preview" class="receipt-paper"><pre>@PosReceiptFormatter.ReceiptText(Model.Register.Receipt)</pre></section>
+    </div>
+    <div class="receipt-actions">
+        <a id="btnDownloadReceipt" asp-action="DownloadReceipt" class="min-h-12 flex-1 cursor-pointer rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 inline-flex items-center justify-center no-underline">Download PDF</a>
+        <button type="submit" id="btnCloseReceipt" name="command" value="next-sale" class="min-h-12 flex-1 cursor-pointer rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-900 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Next sale</button>
+    </div>
+</main>

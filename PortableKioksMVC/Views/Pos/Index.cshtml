@@ -1,0 +1,36 @@
+@model PortableKioksMVC.Models.ViewModels.PosViewModel
+@{
+    ViewData["Title"] = "Point of Sale";
+    var stageView = Model.Register.Stage switch
+    {
+        "QUEUE" => "_Queue",
+        "REGISTER" => "_Register",
+        "CHOICE" => "_PaymentChoice",
+        "PAYMENT" => "_CashPayment",
+        "CASHLESS" => "_Cashless",
+        "RECEIPT" => "_Receipt",
+        _ => "_Idle"
+    };
+}
+@section Head {
+    <link rel="stylesheet" href="~/Content/css/pos.css" asp-append-version="true" />
+}
+
+<div class="-mx-3 -my-3 min-h-dvh bg-slate-100 text-slate-900 md:-mx-6 md:-my-4">
+    @if (!string.IsNullOrWhiteSpace(Model.Error))
+    {
+        <p id="lblError" role="alert" class="fixed left-1/2 top-2 z-50 block w-[calc(100%-1rem)] max-w-2xl -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 shadow-lg transition-opacity duration-200">@Model.Error</p>
+    }
+    @if (stageView == "_Idle")
+    {
+        <form id="pos-sign-out" asp-controller="Account" asp-action="SignOut" method="post"></form>
+    }
+    <form asp-action="Submit" method="post">
+        <input type="hidden" id="hdnCategory" name="category" value="@Model.Category" />
+        <partial name="@stageView" model="Model" />
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/app/pos/register.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,15 @@
+@model PortableKioksMVC.Models.ViewModels.PosViewModel
+<main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center px-5 py-10">
+    <h1 class="text-center text-3xl font-semibold tracking-tight text-slate-950">Choose a payment method</h1>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <button type="submit" id="btnChooseCash" name="command" value="choose-cash" class="group flex min-h-60 flex-col items-center justify-between gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-6 text-center text-slate-950 no-underline shadow-sm transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+            <span class="text-xl font-semibold">Cash</span>
+            <span class="flex size-32 items-center justify-center rounded-3xl bg-blue-50 text-blue-800 transition-colors group-hover:bg-blue-100" aria-hidden="true"><svg class="size-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 9H5v6h1m12-6h1v6h-1"/></svg></span>
+        </button>
+        <button type="submit" id="btnChooseCashless" name="command" value="choose-cashless" class="group flex min-h-60 flex-col items-center justify-between gap-6 rounded-2xl border border-slate-200 bg-white px-6 py-6 text-center text-slate-950 no-underline shadow-sm transition-[border-color,background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md focus-visible:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+            <span class="text-xl font-semibold">Cashless <span class="block text-sm font-normal text-slate-600">Mock QR payment</span></span>
+            <span class="flex size-32 items-center justify-center rounded-3xl bg-blue-50 text-blue-800 transition-colors group-hover:bg-blue-100" aria-hidden="true"><svg class="size-24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h3v3h3m-6 0v3h3m3-8v2M12 3v3m0 5v2M3 12h3m5 8v1"/></svg></span>
+        </button>
+    </div>
+    <button type="submit" id="btnChoiceBackToSale" name="command" value="back-sale" class="mt-6 min-h-12 cursor-pointer self-start rounded-lg border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Back to sale</button>
+</main>

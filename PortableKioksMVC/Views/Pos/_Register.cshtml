@@ -1,0 +1,141 @@
+@model PortableKioksMVC.Models.ViewModels.PosViewModel
+@using PortableKioksMVC.Models.ViewModels
+@using PortableKioksMVC.Services
+@{
+    var sale = Model.Register.Sale;
+    var dineIn = sale.OrderType == "DINE_IN";
+}
+<main class="grid min-h-dvh w-full grid-rows-[42dvh_58dvh] lg:h-dvh lg:grid-cols-[minmax(370px,36%)_minmax(0,1fr)] lg:grid-rows-1 lg:overflow-hidden">
+    <section aria-labelledby="saleReceiptHeading" class="grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)_auto] border-b border-slate-300 bg-white lg:border-b-0 lg:border-r">
+        <div class="border-b border-slate-200 px-3 py-2 sm:px-4">
+            <div class="flex items-center justify-between gap-2">
+                <h1 id="saleReceiptHeading" class="text-lg font-semibold text-slate-950">Order summary</h1>
+                @if (!sale.SourceOrderID.HasValue)
+                {
+                    <div class="flex shrink-0 items-center justify-end">
+                        <div class="relative inline-flex h-10 w-48 items-center rounded-full bg-slate-200 p-1" role="group" aria-label="Order type">
+                            <span id="orderTypeSlider" aria-hidden="true"
+                                class="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white shadow-sm transition-transform duration-200 ease-out @(dineIn ? "translate-x-0" : "translate-x-full")"></span>
+                            <button type="submit" id="btnDineIn" name="command" value="dine-in" aria-pressed="@(dineIn ? "true" : "false")" class="relative z-10 min-h-8 flex-1 cursor-pointer rounded-full px-3 text-sm font-semibold @(dineIn ? "text-slate-950" : "text-slate-600 hover:text-slate-950") focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Dine in</button>
+                            <button type="submit" id="btnTakeout" name="command" value="takeout" aria-pressed="@(!dineIn ? "true" : "false")" class="relative z-10 min-h-8 flex-1 cursor-pointer rounded-full px-3 text-sm font-semibold @(!dineIn ? "text-slate-950" : "text-slate-600 hover:text-slate-950") focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Takeout</button>
+                        </div>
+                    </div>
+                }
+            </div>
+            @if (sale.SourceOrderID.HasValue)
+            {
+                <p class="mt-2 text-sm text-slate-600">@PosReceiptFormatter.DescribeOrder(sale)</p>
+            }
+        </div>
+        <div class="min-h-0 overflow-y-auto px-3 py-2 sm:px-4 sm:py-3">
+            @if (sale.Cart.IsEmpty)
+            {
+                <div class="py-8 text-center">
+                    <p class="text-base font-medium text-slate-800">No items yet</p>
+                    <p class="mt-2 text-sm text-slate-600">Choose a product to add it to the receipt.</p>
+                </div>
+            }
+            <div class="divide-y divide-slate-100">
+                @foreach (var item in sale.Cart.Items)
+                {
+                        <div class="grid grid-cols-[52px_minmax(0,1fr)_auto] items-center gap-2 py-2 first:pt-0 sm:grid-cols-[60px_minmax(0,1fr)_auto] sm:gap-3">
+                            <span class="flex size-[52px] items-center justify-center overflow-hidden rounded-md bg-slate-100 sm:size-[60px]">
+                                @if (string.IsNullOrWhiteSpace(item.ImagePath))
+                                {
+                                    <span class="text-[9px] font-medium text-slate-500">No image</span>
+                                }
+                                else
+                                {
+                                    <img src="@Url.Content(item.ImagePath)" alt="" class="h-full w-full object-cover" />
+                                }
+                            </span>
+                            <div class="min-w-0">
+                                <strong class="block break-words text-sm font-semibold leading-5 text-slate-950">@item.ProductName</strong>
+                                <span class="mt-0.5 block text-xs text-slate-600">@item.DisplaySize · @PosPresentation.Money(item.UnitPrice) each</span>
+                                <div class="mt-1 inline-flex items-center rounded-md border border-slate-300" aria-label="Quantity controls">
+                                    <button type="button" data-pos-line-action="decrease" data-pos-variant="@item.ProductVariantID"
+                                        aria-label="Decrease quantity of @item.ProductName"
+                                        class="inline-flex size-7 items-center justify-center text-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700">&minus;</button>
+                                    <span class="min-w-8 text-center text-sm font-semibold tabular-nums">@item.Quantity</span>
+                                    <button type="button" data-pos-line-action="increase" data-pos-variant="@item.ProductVariantID"
+                                        aria-label="Increase quantity of @item.ProductName"
+                                        class="inline-flex size-7 items-center justify-center text-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700">+</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1">
+                                <strong class="text-sm font-semibold tabular-nums text-slate-950">@PosPresentation.Money(item.LineTotal)</strong>
+                                <button type="button" data-pos-line-action="remove" data-pos-variant="@item.ProductVariantID"
+                                    aria-label="Remove @item.ProductName from order"
+                                    class="inline-flex size-8 items-center justify-center rounded-md text-slate-500 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                    <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4 fill-none stroke-current" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3" /></svg>
+                                </button>
+                            </div>
+                        </div>
+                }
+            </div>
+        </div>
+        <div class="border-t border-slate-200 px-3 py-2 sm:px-4 sm:py-3">
+            <div class="flex items-baseline justify-between gap-3"><span class="text-sm font-medium text-slate-700">Total due</span>
+                <strong class="text-2xl font-semibold tabular-nums text-slate-950">@PosPresentation.Money(sale.Cart.TotalAmount)</strong></div>
+            <div class="mt-2 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-2">
+                <button type="submit" id="btnCancelSale" name="command" value="idle" class="min-h-11 cursor-pointer rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Cancel order</button>
+                <button type="submit" id="btnProceed" name="command" value="proceed" disabled="@sale.Cart.IsEmpty" class="min-h-11 cursor-pointer rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600">Proceed to payment</button>
+            </div>
+        </div>
+    </section>
+
+    <section aria-label="Product menu" class="relative grid min-h-0 min-w-0 grid-rows-[auto_minmax(0,1fr)] bg-slate-50">
+        <div class="flex min-h-14 min-w-0 items-center gap-2 border-b border-slate-200 bg-white p-2 sm:gap-3 sm:p-3">
+            <nav aria-label="Product categories" class="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto sm:gap-2">
+                @foreach (var cat in Model.Catalog?.Categories ?? [])
+                {
+                    <button type="button" data-pos-category="@cat.CategoryID"
+                        class="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md bg-slate-100 px-2.5 text-left text-xs font-semibold leading-4 text-slate-700 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 sm:min-h-11 sm:gap-2 sm:px-3 sm:text-sm">
+                        @Html.Raw(PosPresentation.CategoryIcon(cat.CategoryName))<span>@cat.CategoryName</span>
+                    </button>
+                }
+            </nav>
+        </div>
+        @if (Model.Catalog?.CategoryIDs.Count is null or 0)
+        {
+            <div class="absolute inset-0 z-10 flex items-center justify-center bg-slate-50 px-5 py-12 text-center text-sm text-slate-600">No products are available right now.</div>
+        }
+        <div class="min-h-0 min-w-0 overflow-y-auto p-2 sm:p-3" id="posProductRows">
+            @foreach (var size in Model.Catalog?.Sizes ?? [])
+            {
+                    <section data-pos-size-row="@size.SizeKey" class="mb-2 grid min-w-0 grid-cols-[58px_minmax(0,1fr)] gap-2 border-b border-slate-200 pb-2 last:border-b-0 sm:grid-cols-[78px_minmax(0,1fr)] sm:gap-3">
+                        <h2 class="flex min-h-24 items-center justify-center rounded-md border border-slate-200 bg-white px-1 text-center text-xs font-semibold text-slate-800 sm:min-h-28 sm:text-sm">@size.SizeName</h2>
+                        <div class="grid grid-cols-[repeat(auto-fill,minmax(118px,1fr))] content-start gap-2 sm:grid-cols-[repeat(auto-fill,minmax(146px,1fr))]">
+                            @foreach (var item in size.Items)
+                            {
+                                <button type="button" data-pos-add-product="@item.ProductVariantID"
+                                    data-pos-category-id="@item.CategoryID"
+                                    aria-label="@item.ProductName @item.SizeName @PosPresentation.Money(item.Price)"
+                                    class="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white text-left transition-colors hover:border-blue-400 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">
+                                    <span class="aspect-square w-full overflow-hidden bg-slate-100">
+                                        @if (string.IsNullOrWhiteSpace(item.ImagePath))
+                                        {
+                                            <span class="flex h-full w-full items-center justify-center text-xs font-medium text-slate-500">No image</span>
+                                        }
+                                        else
+                                        {
+                                            <img src="@Url.Content(item.ImagePath)" alt="" class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105" />
+                                        }
+                                    </span>
+                                    <span class="flex w-full flex-col items-start gap-0.5 border-t border-slate-100 px-2 py-2 text-left sm:px-3">
+                                        <strong class="line-clamp-2 w-full break-words text-left text-xs font-semibold leading-4 text-slate-950 sm:text-sm">@item.ProductName</strong>
+                                        <span class="text-left text-xs font-semibold tabular-nums text-blue-800 sm:text-sm">@PosPresentation.Money(item.Price)</span>
+                                    </span>
+                                </button>
+                            }
+                        </div>
+                    </section>
+            }
+            <p id="posFilterEmpty" class="hidden rounded-lg border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600">No products in this category.</p>
+        </div>
+    </section>
+</main>
+<input type="hidden" id="hdnProductVariantID" name="variantId" />
+<input type="hidden" id="hdnLineAction" name="lineAction" />
+<button type="submit" id="btnAddProduct" name="command" value="add-product" hidden></button>
+<button type="submit" id="btnLineAction" name="command" value="modify-line" hidden></button>

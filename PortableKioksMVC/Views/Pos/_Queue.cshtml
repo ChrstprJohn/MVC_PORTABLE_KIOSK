@@ -1,0 +1,20 @@
+@model PortableKioksMVC.Models.ViewModels.PosViewModel
+<main class="flex min-h-dvh items-center justify-center px-5 py-8 sm:px-8">
+    <section aria-labelledby="kioskOrderHeading" class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <div class="mb-5">
+            <h1 id="kioskOrderHeading" class="text-xl font-semibold tracking-tight text-slate-950">Enter kiosk order number</h1>
+        </div>
+        <input id="txtOrderSearch" type="text" name="OrderNumber" value="@Model.OrderNumber" maxlength="21" inputmode="none" autocomplete="off" placeholder="# Order number" aria-label="Kiosk order number"
+            class="h-16 w-full rounded-xl border border-slate-300 bg-slate-50 px-4 text-center text-2xl font-semibold tabular-nums text-slate-950 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700" />
+        <div class="pos-keypad mt-4" role="group" aria-label="Order number keypad">
+            <button type="button" data-pos-order-key="1">1</button><button type="button" data-pos-order-key="2">2</button><button type="button" data-pos-order-key="3">3</button>
+            <button type="button" data-pos-order-key="4">4</button><button type="button" data-pos-order-key="5">5</button><button type="button" data-pos-order-key="6">6</button>
+            <button type="button" data-pos-order-key="7">7</button><button type="button" data-pos-order-key="8">8</button><button type="button" data-pos-order-key="9">9</button>
+            <button type="button" data-pos-order-key="clear" class="pos-keypad-action">Clear</button><button type="button" data-pos-order-key="0">0</button><button type="button" data-pos-order-key="back" class="pos-keypad-action" aria-label="Delete last digit"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-7-7 7-7Z"/><path d="m12 9 6 6m0-6-6 6"/></svg></button>
+        </div>
+        <div class="mt-5 grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3">
+            <button type="submit" id="btnQueueBack" name="command" value="idle" class="min-h-14 cursor-pointer rounded-lg border border-slate-300 bg-white px-4 text-base font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Back</button>
+            <button type="submit" id="btnSearchOrders" name="command" value="find-order" class="min-h-14 cursor-pointer rounded-lg bg-blue-700 px-5 text-base font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700">Open order</button>
+        </div>
+    </section>
+</main>
