@@ -1,0 +1,349 @@
+@using PortableKioksMVC.Models.Admin
+@model CatalogConfigPage
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Catalog configuration";
+    ViewData["AdminAction"] = "CatalogConfig";
+}
+
+<main class="mx-auto w-full max-w-7xl">
+
+        <header class="mb-7 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">Catalog setup</h1>
+                <p class="mt-1 text-sm text-slate-500">Manage categories and serving sizes.</p>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 gap-7 xl:grid-cols-2">
+        <section class="min-w-0" aria-labelledby="headingCategoriesSection">
+            <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+                    <h2 id="headingCategoriesSection" class="text-sm font-semibold text-slate-950">Categories</h2>
+
+                </div>
+
+                <div class="w-full">
+                        <table id="gridCategories" class="w-full table-fixed border-collapse text-left text-sm [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-white [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:text-slate-500 [&_td]:break-words [&_td]:px-4 [&_td]:py-2.5 [&_td]:text-slate-700 [&_tbody_tr]:border-b [&_tbody_tr]:border-slate-100 [&_tbody_tr:hover]:bg-slate-50 [&_tbody_tr:last-child]:border-b-0">
+                    <thead><tr><th scope="col">Category Name</th><th scope="col" style="width:140px">Status</th><th scope="col" class="text-right" style="width:88px">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <tr>
+                        <td>@category.CategoryName</td>
+                        <td><span class='inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium @(category.IsAvailable ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600")'>
+                                            @(category.IsAvailable ? "Active" : "Hidden")
+                                        </span></td>
+                        <td><div class="flex items-center justify-end gap-1">
+                                            <button
+                                                type="button"
+                                                class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+                                                data-modal-toggle="true"
+                                                data-modal-target="#editCategoryModal"
+                                                aria-label="Edit category"
+                                                title="Edit category"
+                                                data-id="@category.CategoryID" data-name="@category.CategoryName" data-available="@category.IsAvailable.ToString().ToLowerInvariant()" onclick="openEditCategoryModal(this.dataset.id, this.dataset.name, this.dataset.available === 'true');">
+                                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+                                                data-modal-toggle="true"
+                                                data-modal-target="#deleteCategoryModal"
+                                                aria-label="Delete category"
+                                                title="Delete category"
+                                                data-id="@category.CategoryID" data-name="@category.CategoryName" data-available="@category.IsAvailable.ToString().ToLowerInvariant()" onclick="openDeleteCategoryModal(this.dataset.id, this.dataset.name);">
+                                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="m19 6-1 14H6L5 6" /><path d="M10 11v5M14 11v5" /></svg>
+                                            </button>
+                                        </div></td>
+                        </tr>
+                    }
+                    @if (Model.Categories.Count == 0)
+                    {
+                        <tr class="text-center text-slate-500 [&_td]:px-4 [&_td]:py-10"><td colspan="3">No categories yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+                    </div>
+
+                <div class="border-t border-slate-100 px-4 py-2.5">
+                    <button type="button" class="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-toggle="true" data-modal-target="#addCategoryModal">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add category
+                    </button>
+                </div>
+
+                </div>
+
+        </section>
+
+        <section class="min-w-0" aria-labelledby="headingSizesSection">
+            <div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+                    <h2 id="headingSizesSection" class="text-sm font-semibold text-slate-950">Serving sizes</h2>
+
+                </div>
+
+                <div class="w-full">
+                        <table id="gridSizes" class="w-full table-fixed border-collapse text-left text-sm [&_th]:border-b [&_th]:border-slate-200 [&_th]:bg-white [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-xs [&_th]:font-medium [&_th]:text-slate-500 [&_td]:break-words [&_td]:px-4 [&_td]:py-2.5 [&_td]:text-slate-700 [&_tbody_tr]:border-b [&_tbody_tr]:border-slate-100 [&_tbody_tr:hover]:bg-slate-50 [&_tbody_tr:last-child]:border-b-0">
+                    <thead><tr><th scope="col">Size Name</th><th scope="col" class="text-right" style="width:88px">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var size in Model.Sizes)
+                    {
+                        <tr>
+                        <td>@size.SizeName</td>
+                        <td><div class="flex items-center justify-end gap-1">
+                                            <button
+                                                type="button"
+                                                class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+                                                data-modal-toggle="true"
+                                                data-modal-target="#editSizeModal"
+                                                aria-label="Edit serving size"
+                                                title="Edit serving size"
+                                                data-id="@size.SizeID" data-name="@size.SizeName" onclick="openEditSizeModal(this.dataset.id, this.dataset.name);">
+                                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" /></svg>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400"
+                                                data-modal-toggle="true"
+                                                data-modal-target="#deleteSizeModal"
+                                                aria-label="Delete serving size"
+                                                title="Delete serving size"
+                                                data-id="@size.SizeID" data-name="@size.SizeName" onclick="openDeleteSizeModal(this.dataset.id, this.dataset.name);">
+                                                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="m19 6-1 14H6L5 6" /><path d="M10 11v5M14 11v5" /></svg>
+                                            </button>
+                                        </div></td>
+                        </tr>
+                    }
+                    @if (Model.Sizes.Count == 0)
+                    {
+                        <tr class="text-center text-slate-500 [&_td]:px-4 [&_td]:py-10"><td colspan="2">No sizes yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+                    </div>
+
+                <div class="border-t border-slate-100 px-4 py-2.5">
+                    <button type="button" class="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border border-dashed border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-400 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-toggle="true" data-modal-target="#addSizeModal">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>Add size
+                    </button>
+                </div>
+
+                </div>
+
+        </section>
+        </div>
+
+    </main>
+
+    <!-- ADD CATEGORY MODAL -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+        <div class="w-full max-w-md">
+            <form asp-action="AddCategory" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-950" id="addCategoryModalLabel">Add category</h2>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                    </button>
+                </div>
+                @if (Model.OpenModal == "addCategoryModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+
+                <div class="space-y-4 overflow-y-auto p-5">
+
+                    <div>
+                        <label for="txtCategoryName" class="mb-1.5 block text-sm font-medium text-slate-700">Category name</label>
+                        <input type="text" asp-for="AddCategory.Name" id="txtCategoryName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="100" placeholder="e.g. Espresso Drinks" autofocus="autofocus" required />
+
+                    </div>
+                    <div>
+                        <input type="checkbox" asp-for="AddCategory.IsAvailable" id="chkCategoryIsAvailable" class="size-4 accent-slate-900" />
+                        <label class="ml-2 text-sm text-slate-700" for="chkCategoryIsAvailable">Available in the catalog</label>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Cancel</button>
+                    <button type="submit" id="btnAddCategory" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Add category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADD SIZE MODAL -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="addSizeModal" tabindex="-1" aria-labelledby="addSizeModalLabel" aria-hidden="true">
+        <div class="w-full max-w-md">
+            <form asp-action="AddSize" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-950" id="addSizeModalLabel">Add serving size</h2>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                    </button>
+                </div>
+                @if (Model.OpenModal == "addSizeModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+
+                <div class="space-y-4 overflow-y-auto p-5">
+
+                    <div>
+                        <label for="txtSizeName" class="mb-1.5 block text-sm font-medium text-slate-700">Size name</label>
+                        <input type="text" asp-for="AddSize.Name" id="txtSizeName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" placeholder="e.g. Regular, Large, 16oz" autofocus="autofocus" required />
+
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Cancel</button>
+                    <button type="submit" id="btnAddSize" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">Add size</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT CATEGORY MODAL -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+        <div class="w-full max-w-lg">
+            <form asp-action="UpdateCategory" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-950" id="editCategoryModalLabel">Edit category</h2>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+                </div>
+                @if (Model.OpenModal == "editCategoryModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+
+                <div class="overflow-y-auto p-5">
+
+                    <input type="hidden" asp-for="UpdateCategory.Id" id="hfEditCategoryID" />
+
+                    <div class="mb-3">
+                        <label for="txtEditCategoryName" class="mb-1.5 block text-sm font-medium text-slate-700">Category name</label>
+
+                        <input type="text" asp-for="UpdateCategory.Name" id="txtEditCategoryName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="100" required />
+
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" asp-for="UpdateCategory.IsAvailable" id="chkEditCategoryIsAvailable" class="size-4 accent-slate-900" />
+                        <label class="text-sm text-slate-700" for="chkEditCategoryIsAvailable">
+                            Available in the catalog
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Cancel</button>
+                    <button type="submit" id="btnUpdateCategory" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800">Save category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE CATEGORY CONFIRMATION -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
+        <div class="w-full max-w-lg">
+            <form asp-action="DeleteCategory" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-950" id="deleteCategoryModalLabel">Delete category?</h2>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+                </div>
+                @if (Model.OpenModal == "deleteCategoryModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+                <div class="overflow-y-auto p-5">
+                    <input type="hidden" asp-for="DeleteCategory.Id" id="hfDeleteCategoryID" />
+                    <p class="mb-2">
+                        Delete <strong id="deleteCategoryName"></strong>?
+                    </p>
+                    <p class="text-slate-500 text-sm mb-0">
+                        This cannot be undone. Remove products from this category first.
+                    </p>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Keep category</button>
+                    <button type="submit" id="btnDeleteCategory" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700">Delete category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- EDIT SIZE MODAL -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="editSizeModal" tabindex="-1" aria-labelledby="editSizeModalLabel" aria-hidden="true">
+        <div class="w-full max-w-lg">
+            <form asp-action="UpdateSize" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-950" id="editSizeModalLabel">Edit size</h2>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+                </div>
+                @if (Model.OpenModal == "editSizeModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+
+                <div class="overflow-y-auto p-5">
+
+                    <input type="hidden" asp-for="UpdateSize.Id" id="hfEditSizeID" />
+
+                    <div class="mb-3">
+                        <label for="txtEditSizeName" class="mb-1.5 block text-sm font-medium text-slate-700">Size name</label>
+
+                        <input type="text" asp-for="UpdateSize.Name" id="txtEditSizeName" class="block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus-visible:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-200" maxlength="50" required />
+
+                    </div>
+
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Cancel</button>
+                    <button type="submit" id="btnUpdateSize" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800">Save size</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DELETE SIZE CONFIRMATION -->
+    <div class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 p-4" id="deleteSizeModal" tabindex="-1" aria-labelledby="deleteSizeModalLabel" aria-hidden="true">
+        <div class="w-full max-w-lg">
+            <form asp-action="DeleteSize" method="post" class="flex max-h-[90vh] flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg">
+                <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                    <h2 class="text-base font-semibold text-slate-950" id="deleteSizeModalLabel">Delete size?</h2>
+                    <button type="button" class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true" aria-label="Close"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+                </div>
+                @if (Model.OpenModal == "deleteSizeModal" && Model.Error is not null)
+                {
+                    <p class="mx-5 mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800" role="alert">@Model.Error</p>
+                }
+                <div class="overflow-y-auto p-5">
+                    <input type="hidden" asp-for="DeleteSize.Id" id="hfDeleteSizeID" />
+                    <p class="mb-2">
+                        Delete <strong id="deleteSizeName"></strong>?
+                    </p>
+                    <p class="text-slate-500 text-sm mb-0">
+                        This cannot be undone. Remove this size from product variants first.
+                    </p>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                    <button type="button" class="inline-flex min-h-9 items-center justify-center rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400" data-modal-dismiss="true">Keep size</button>
+                    <button type="submit" id="btnDeleteSize" class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700">Delete size</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/Scripts/app/admin/catalog-config.js" asp-append-version="true"></script>
+
+@if (Model.OpenModal is { } modal)
+{
+    <script data-open-admin-modal="@modal">
+        document.addEventListener("DOMContentLoaded", function () {
+            var startup = document.querySelector("[data-open-admin-modal]");
+            if (startup) AppModal.open(startup.dataset.openAdminModal);
+        });
+    </script>
+}
