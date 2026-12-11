@@ -1,33 +1,38 @@
 # Portable Kiosk MVC
 
-ASP.NET Core MVC port of the Portable Kiosk. The web app is in `PortableKioksMVC`. It uses the original kiosk images, icons, Tailwind stylesheet, page-specific CSS, and browser interactions. Controllers handle requests and form submissions, Razor views render the screens, domain services handle order and sale rules, and SQL Server repositories call stored procedures.
+An ASP.NET Core MVC (.NET 10) self-service food ordering kiosk system featuring a customer ordering kiosk, public order status board, Point of Sale (POS) register, Kitchen Display System (KDS), and Admin management portal, backed by SQL Server stored procedures.
 
-## Run locally
+## Prerequisites
 
-From this folder, with the .NET 10 SDK installed:
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- SQL Server (LocalDB, SQL Server Express, Developer Edition, or Docker SQL Server)
+- `sqlcmd` (for running the database setup script)
 
-```powershell
-$env:ASPNETCORE_ENVIRONMENT = 'Development'
-dotnet run --project .\PortableKioksMVC --no-launch-profile --urls http://127.0.0.1:53219
-```
+## Database Setup
 
-Open `http://127.0.0.1:53219/` for the kiosk or `http://127.0.0.1:53219/Account/Login` for the staff workspace picker. The public order board is at `/Status`. Existing bookmarks that use the Web Forms URLs redirect to the equivalent MVC screens.
+The application uses the `portable_kiosk_mvc_db` database. The provided setup script creates the schema, installs all stored procedures, and seeds the product catalog.
 
-## Database
-
-The app uses `portable_kiosk_mvc_db`. The install script provisions the schema, installs the stored procedures, and adds the 35-product catalog with 105 variants. To provision on another SQL Server, use PowerShell and `sqlcmd`:
+From the repository root, run:
 
 ```powershell
 .\PortableKioksMVC\Database\Setup-Database.ps1 -Server '(localdb)\MSSQLLocalDB'
 ```
 
-For a SQL login, add `-SqlLogin <login>` and supply `SQLCMDPASSWORD` in the setup shell. Use `-TrustServerCertificate` only with a trusted local development instance and a self-signed certificate. The setup login needs database creation and schema permissions. The web app login needs execute permission on the stored procedures in the MVC database.
+If using SQL Server authentication instead of LocalDB, pass `-SqlLogin <login>` (and set `$env:SQLCMDPASSWORD` in your PowerShell session). Add `-TrustServerCertificate` if connecting to a local SQL Server instance with a self-signed certificate.
 
-Set `ConnectionStrings__PortableKioskMvc` in the app's environment or `ConnectionStrings:PortableKioskMvc` in .NET user secrets for local development. The fallback in `appsettings.json` uses integrated authentication and LocalDB. The provisioned Docker instance on this computer is `portable-kiosk-mvc-sql` at `127.0.0.1,1449`, with the development connection configured in user secrets. If it is stopped, start it with `docker start portable-kiosk-mvc-sql`.
+### Configure the Connection String
 
-### Create the first administrator
+By default, `PortableKioksMVC/appsettings.json` connects to `(localdb)\MSSQLLocalDB`. To use a different SQL Server instance, set the connection string via .NET User Secrets or an environment variable:
 
-The catalog seed contains no staff accounts. After configuring the database connection, run this once with your own details:
+```powershell
+dotnet user-secrets --project .\PortableKioksMVC set "ConnectionStrings:PortableKioskMvc" "Server=127.0.0.1,1433;Database=portable_kiosk_mvc_db;User Id=sa;Password=YOUR_PASSWORD;Encrypt=True;TrustServerCertificate=True;"
+```
+
+*(Alternatively, set the `ConnectionStrings__PortableKioskMvc` environment variable.)*
+
+### Create the First Administrator Account
+
+No default staff accounts are seeded. After setting up the database and connection string, run the following once to create an Admin account:
 
 ```powershell
 $env:BootstrapAdmin__FirstName = Read-Host 'First name'
@@ -41,18 +46,39 @@ try {
 }
 ```
 
-Sign in to the Admin workspace to manage staff and settings. Cashless payments retain the previous kiosk's simulated flow. For a customer-facing QR sign, save the reachable kiosk URL in **Website QR code**.
+## How to Start the App
 
-## Verification
-
-The tests create orders, change settings, and add staff on a disposable database. Provision it with `Setup-Database.ps1 -TestDatabase`, configure `ConnectionStrings__PortableKioskMvc` for `portable_kiosk_mvc_test_db`, and start the app in Development. Bootstrap a test administrator using the same command, then set `KIOSK_TEST_EMAIL` and `KIOSK_TEST_PASSWORD` for the staff tests. Set `KIOSK_TEST_URL` to the running loopback URL. The browser scripts require Playwright and Chromium.
+From the repository root:
 
 ```powershell
-dotnet build .\PortableKioksMVC
-$env:KIOSK_TEST_URL = 'http://127.0.0.1:53219'
-.\tests\Verify-Kiosk.ps1 -BaseUrl $env:KIOSK_TEST_URL
-node .\tests\KioskInteractions.cjs
-node .\tests\StaffOperations.cjs
-node .\tests\AdminCatalog.cjs
-node .\tests\AdminReporting.cjs
+dotnet restore .\PortableKioksMVC
+dotnet run --project .\PortableKioksMVC
 ```
+
+Or specify a custom URL directly:
+
+```powershell
+dotnet run --project .\PortableKioksMVC --no-launch-profile --urls http://127.0.0.1:53219
+```
+
+Press `Ctrl+C` to stop the server.
+
+## Key Routes & Workspaces
+
+- **`/`** — Customer self-service ordering kiosk
+- **`/Status`** — Public live order status board
+- **`/Account/Login`** — Staff login and workspace picker:
+  - **POS Register** — Process cash/cashless orders and print receipts
+  - **Kitchen Display** — Track and update active order preparation status
+  - **Admin Portal** — Manage products, categories, catalog configuration, orders, sales analytics, staff accounts, and the kiosk website QR code
+
+## Project Structure
+
+- `PortableKioksMVC/Controllers/` — MVC controllers for Kiosk, Status, POS, Kitchen, Account, and Admin
+- `PortableKioksMVC/Core/` — Domain models, business services, and SQL Server repositories
+- `PortableKioksMVC/Database/` — SQL schema, stored procedures, catalog seed, and `Setup-Database.ps1`
+- `PortableKioksMVC/Models/` — View models and admin models
+- `PortableKioksMVC/Services/` — Order history, receipt formatting, and product image storage services
+- `PortableKioksMVC/Views/` — Razor views for all customer and staff workspaces
+- `PortableKioksMVC/wwwroot/` — Static assets, stylesheets, images, and client-side scripts
+- `tests/` — Verification and integration test scripts
